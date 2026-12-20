@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>柳州 · 龙城城市档案</title>
+<style>
+  :root {
+    --bg: #0a101c; --surface: rgba(255,255,255,.055); --surface-2: rgba(255,255,255,.09);
+    --border: rgba(255,255,255,.14); --text: #f2f6fc; --muted: #9fadc4;
+    --accent: #f472b6; --accent-2: #38bdf8; --accent-3: #fb923c;
+    --shadow: 0 16px 44px rgba(0,0,0,.42);
+  }
+  [data-theme="light"] {
+    --bg: #f5f8fc; --surface: rgba(255,255,255,.94); --surface-2: #eef3f9;
+    --border: rgba(15,23,42,.12); --text: #0f172a; --muted: #526077;
+    --shadow: 0 12px 34px rgba(15,23,42,.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(244,114,182,.18), transparent 30%),
+      radial-gradient(circle at 88% 14%, rgba(56,189,248,.16), transparent 32%),
+      radial-gradient(circle at 50% 100%, rgba(251,146,60,.12), transparent 38%),
+      var(--bg);
+    color: var(--text); line-height: 1.68; overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { width: min(1160px, calc(100% - 28px)); margin: 0 auto; }
+
+  header {
+    position: sticky; top: 0; z-index: 60; backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    min-height: 58px; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; padding: 6px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; white-space: nowrap; font-size: 14px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; color: #fff; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 15px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+  .theme-btn, .reset-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 10px; border-radius: 999px; cursor: pointer; font-size: 12px; white-space: nowrap;
+  }
+
+  .img-box { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-2); }
+  .img-box img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+  .img-box:hover img { transform: scale(1.03); }
+  .replace-btn {
+    position: absolute; right: 8px; bottom: 8px; z-index: 4;
+    border: 1px solid rgba(255,255,255,.4); background: rgba(9,14,26,.74);
+    color: #fff; font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    cursor: pointer; backdrop-filter: blur(6px);
+  }
+
+  .hero { padding: 34px 0 42px; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--accent); font-size: 12.5px; margin-bottom: 12px;
+  }
+  .hero h1 { font-size: clamp(28px, 4.8vw, 54px); line-height: 1.15; margin-bottom: 12px; }
+  .hero h1 span {
+    background: linear-gradient(120deg, var(--accent), var(--accent-2) 55%, var(--accent-3));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 15px; margin-bottom: 18px; max-width: 560px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 13.5px; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #db2777); color: #fff; }
+  .btn-ghost { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .hero-media { aspect-ratio: 4 / 3; border-radius: 20px; box-shadow: var(--shadow); }
+  .hero-media .caption {
+    position: absolute; left: 12px; bottom: 12px; z-index: 3;
+    background: rgba(8,15,28,.72); color: #fff; padding: 6px 10px; border-radius: 9px; font-size: 12px;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .stat { padding: 15px; border-radius: 15px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+  .stat strong { display: block; font-size: 21px; color: var(--accent-2); }
+  .stat span { color: var(--muted); font-size: 12px; }
+
+  section { padding: 42px 0; }
+  .section-head { margin-bottom: 20px; }
+  .section-head .kicker { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+  .section-head h2 { font-size: clamp(22px, 3vw, 32px); margin: 4px 0 6px; }
+  .section-head p { color: var(--muted); font-size: 14px; max-width: 720px; }
+
+  .bg-banner, .econ-banner { aspect-ratio: 21 / 8; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .timeline { display: grid; gap: 12px; }
+  .tl-item {
+    display: grid; grid-template-columns: 150px 86px 1fr; gap: 14px; align-items: center;
+    padding: 12px 14px; border-radius: 15px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .tl-thumb { aspect-ratio: 16 / 10; border-radius: 10px; }
+  .tl-year { font-weight: 800; color: var(--accent); font-size: 14px; }
+  .tl-item h3 { font-size: 15.5px; margin-bottom: 3px; }
+  .tl-item p { color: var(--muted); font-size: 13px; }
+
+  .econ-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .econ-card, .landmark-card, .culture-card {
+    border-radius: 17px; border: 1px solid var(--border);
+    background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .econ-card .img-box, .landmark-card .img-box, .culture-card .img-box {
+    aspect-ratio: 16 / 10; border-radius: 0; border: 0; border-bottom: 1px solid var(--border);
+  }
+  .econ-body, .landmark-body, .culture-body { padding: 15px; }
+  .econ-card h3, .landmark-card h3, .culture-card h3 { font-size: 16px; margin-bottom: 5px; color: var(--accent-2); }
+  .econ-card .big { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+  .econ-card p, .landmark-card p, .culture-card p { color: var(--muted); font-size: 13px; }
+
+  .food-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; margin-bottom: 18px; }
+  .food-hero .img-box { aspect-ratio: 16 / 10; box-shadow: var(--shadow); }
+  .food-intro { padding: 18px; border-radius: 17px; border: 1px solid var(--border); background: var(--surface); }
+  .food-intro h3 { font-size: 18px; margin-bottom: 6px; color: var(--accent-3); }
+  .food-intro p { color: var(--muted); font-size: 13.5px; margin-bottom: 8px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; font-size: 13px;
+  }
+  .tab-btn.active { background: linear-gradient(135deg, var(--accent), var(--accent-3)); color: #fff; border-color: transparent; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .snack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .snack-card {
+    display: grid; grid-template-columns: 104px 1fr; gap: 10px; align-items: center;
+    padding: 9px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .snack-card .img-box { aspect-ratio: 4 / 3; border-radius: 10px; }
+  .snack-card strong { display: block; color: var(--accent-2); font-size: 14px; margin-bottom: 2px; }
+  .snack-card span { color: var(--muted); font-size: 12.5px; }
+
+  .landmark-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .landmark-card .tag {
+    display: inline-block; font-size: 11px; color: var(--accent);
+    border: 1px solid var(--border); padding: 1px 8px; border-radius: 999px; margin-bottom: 6px;
+  }
+
+  .accordion { display: grid; gap: 10px; }
+  .acc-item { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); overflow: hidden; }
+  .acc-head {
+    width: 100%; text-align: left; padding: 10px 14px; background: transparent;
+    border: 0; color: var(--text); cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700;
+  }
+  .acc-title { display: flex; align-items: center; gap: 10px; }
+  .acc-thumb { width: 72px; height: 46px; border-radius: 8px; flex: none; }
+  .acc-head .level { font-size: 12px; color: var(--accent); margin-right: 5px; }
+  .acc-body { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+  .acc-inner { display: grid; grid-template-columns: 260px 1fr; gap: 14px; padding: 4px 14px 16px; }
+  .acc-inner .img-box { aspect-ratio: 16 / 10; }
+  .acc-inner p { color: var(--muted); font-size: 13.5px; }
+  .acc-item.open .acc-body { max-height: 420px; }
+
+  .culture-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .culture-body { text-align: center; }
+
+  .source-note { margin-top: 14px; color: var(--muted); font-size: 12px; }
+  footer {
+    padding: 24px 0 38px; border-top: 1px solid var(--border); color: var(--muted);
+    font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .top-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+
+  @media (max-width: 960px) {
+    .nav-links { display: none; }
+    .hero-grid, .food-hero, .econ-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .landmark-grid { grid-template-columns: repeat(2, 1fr); }
+    .culture-grid { grid-template-columns: repeat(2, 1fr); }
+    .tl-item { grid-template-columns: 1fr; gap: 4px; }
+    .tl-thumb { display: none; }
+    .acc-inner { grid-template-columns: 1fr; }
+    .hero-media { aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 560px) {
+    .brand span.en { display: none; }
+    .stats, .landmark-grid, .culture-grid, .snack-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark">柳</span>
+      <span>柳州<span class="en"> · LIUZHOU</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#background">背景</a><a href="#economy">经济</a><a href="#food">美食</a>
+      <a href="#landmarks">地标</a><a href="#scenic">景区</a><a href="#culture">民族</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="reset-btn" id="resetImgsBtn" type="button">默认图</button>
+      <button class="theme-btn" id="themeBtn" type="button">浅色</button>
+    </div>
+  </div>
+</header>
+
+<主要的 id="top">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill">广西 · 龙城 · 工业名城 · 紫荆花城</div>
+        <h1>一座把山水、钢铁和<br><span>螺蛳粉熬在一起的城市。</span></h1>
+        <p>柳州拥有 2100 多年建置史，广西最大工业城市，全国地表水水质连续多年第一。五菱、柳工、柳钢的硬核底子，配满城洋紫荆和一碗酸辣鲜爽螺蛳粉。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#background">开始逛柳州</a>
+          <a class="btn btn-ghost" href="#food">先看美食</a>
+        </div>
+      </div>
+      <div class="img-box hero-media">
+        <img data-key="hero" alt="柳州城市宣传海报">
+        <div class="caption">柳江夜景与地标天际线</div>
+      </div>
+    </div>
+    <div class="container stats">
+      <div class="stat"><strong>1.86 万 km²</strong><span>全市总面积</span></div>
+      <div class="stat"><strong>62.31%</strong><span>森林覆盖率</span></div>
+      <div class="stat"><strong>6 条</strong><span>铁路干线交汇</span></div>
+      <div class="stat"><strong>62 家</strong><span>国家 A 级景区</span></div>
+    </div>
+  </section>
+
+  <section id="background">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">CITY BACKGROUND</div>
+        <h2>城市背景：2100 年龙城</h2>
+        <p>柳州又称龙城、壶城，柳江呈弧形穿城而过。柳宗元曾任柳州刺史，白莲洞、柳江人遗址留下史前文化。</p>
+      </div>
+      <div class="img-box bg-banner"><img data-key="bgBanner" alt="百里柳江"></div>
+      <div class="timeline">
+        <div class="tl-item"><div class="img-box tl-thumb"><img data-key="bg1" alt="白莲洞"></div><div class="tl-year">史前</div><div><h3>白莲洞与柳江人</h3><p>华南早期人类活动的重要证据。</p></div></div>
+        <div class="tl-item"><div class="img-box tl-thumb"><img data-key="bg2" alt="柳宗元"></div><div class="tl-year">唐代</div><div><h3>柳宗元治柳</h3><p>兴修水利、推广教化，留下“种柳柳江边”。</p></div></div>
+        <div class="tl-item"><div class="img-box tl-thumb"><img data-key="bg3" alt="桂中商埠"></div><div class="tl-year">近代</div><div><h3>桂中商埠</h3><p>连接大湾区与西南的商贸节点。</p></div></div>
+        <div class="tl-item"><div class="img-box tl-thumb"><img data-key="bg4" alt="工业城市"></div><div class="tl-year">当代</div><div><h3>广西最大工业城市</h3><p>汽车、机械、钢铁为龙头，规上工业总产值约占广西六分之一。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="economy">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">ECONOMY</div>
+        <h2>经济发展：3000 亿重回</h2>
+        <p>2025 年地区生产总值 3096.91 亿元，增长 6.2%；规上工业增加值增长 10.3%。</p>
+      </div>
+      <div class="img-box econ-banner"><img data-key="econBanner" alt="柳州经济"></div>
+      <div class="econ-grid">
+        <article class="econ-card"><div class="img-box"><img data-key="econCar" alt="汽车产业"></div><div class="econ-body"><h3>汽车产业</h3><div class="big">187.8 万辆</div><p>新能源汽车 106.1 万辆，占比 56.5%。</p></div></article>
+        <article class="econ-card"><div class="img-box"><img data-key="econSteel" alt="钢铁机械"></div><div class="econ-body"><h3>钢铁与机械</h3><div class="big">4000 亿元+</div><p>工业总产值重回 4000 亿台阶，柳钢、柳工加速转型。</p></div></article>
+        <article class="econ-card"><div class="img-box"><img data-key="econTech" alt="新兴产业"></div><div class="econ-body"><h3>新兴产业</h3><div class="big">33.6%</div><p>战新产业占规上工业比重，机器人产值破 200 亿。</p></div></article>
+        <article class="econ-card"><div class="img-box"><img data-key="econTrade" alt="外贸"></div><div class="econ-body"><h3>外贸</h3><div class="big">442 亿元</div><p>进出口增长 17.9%，新能源汽车、工程机械主力出口。</p></div></article>
+        <article class="econ-card"><div class="img-box"><img data-key="econTransport" alt="交通"></div><div class="econ-body"><h3>交通枢纽</h3><div class="big">6 铁 8 高</div><p>6 条铁路、8 条高速交汇，柳江可通 2000 吨级船。</p></div></article>
+        <article class="econ-card"><div class="img-box"><img data-key="econLife" alt="居民收入"></div><div class="econ-body"><h3>居民收入</h3><div class="big">47689 元</div><p>2025 年城镇居民人均可支配收入。</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="food">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">FOOD</div>
+        <h2>美食：800 亿螺蛳粉产业链</h2>
+        <p>2025 年全产业链收入 813.1 亿元，品牌价值 160.2 亿元。</p>
+      </div>
+      <div class="food-hero">
+        <div class="img-box"><img data-key="foodLuosifen" alt="螺蛳粉"></div>
+        <div class="food-intro">
+          <h3>螺蛳粉：酸辣鲜爽烫香</h3>
+          <p>螺蛳汤底、酸笋、炸腐竹、花生、木耳、青菜、红油，小米粉做成大产业。</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="snacks">十大名小吃</button>
+        <button class="tab-btn" data-tab="other">其他烟火味</button>
+      </div>
+      <div class="tab-panel active" id="snacks">
+        <div class="snack-grid">
+          <div class="snack-card"><div class="img-box"><img data-key="snack1" alt="螺蛳粉"></div><div><strong>柳州螺蛳粉</strong><span>酸辣鲜爽烫香</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack2" alt="烫粉"></div><div><strong>柳州烫粉</strong><span>爽滑现烫肉料</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack3" alt="冰糖酸"></div><div><strong>柳州冰糖酸</strong><span>酸甜脆爽解腻</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack4" alt="炒螺"></div><div><strong>香辣炒螺</strong><span>夜宵螺蛳本味</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack5" alt="水油堆"></div><div><strong>水油堆</strong><span>外脆内软甜点</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack6" alt="木薯羹"></div><div><strong>木薯羹</strong><span>绵密清甜糖水</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack7" alt="芝麻糊"></div><div><strong>芝麻糊/花生糊</strong><span>浓香热糊</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack8" alt="露水汤圆"></div><div><strong>露水汤圆</strong><span>咸馅独有做法</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack9" alt="牛腊巴"></div><div><strong>牛腊巴</strong><span>香辣风干牛肉</span></div></div>
+          <div class="snack-card"><div class="img-box"><img data-key="snack10" alt="云片糕"></div><div><strong>云片糕</strong><span>薄如蝉翼清甜</span></div></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="other">
+        <div class="snack-card" style="grid-template-columns:120px 1fr"><div class="img-box"><img data-key="foodOther" alt="自助粥摊"></div><div><strong>本地人日常</strong><span>自助粥摊、牛杂火锅、豆粉馍、凉粽等烟火气。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="landmarks">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">LANDMARKS</div>
+        <h2>城市地标：桥梁博物馆</h2>
+      </div>
+      <div class="landmark-grid">
+        <article class="landmark-card"><div class="img-box"><img data-key="landBaisha" alt="白沙大桥"></div><div class="landmark-body"><span class="tag">跨江大桥</span><h3>白沙大桥</h3><p>主塔 106 米，“柳州之门”。</p></div></article>
+        <article class="landmark-card"><div class="img-box"><img data-key="landDiwang" alt="地王"></div><div class="landmark-body"><span class="tag">超高层</span><h3>地王国际财富中心</h3><p>303 米、75 层，柳州第一高楼。</p></div></article>
+        <article class="landmark-card"><div class="img-box"><img data-key="landWenhui" alt="文惠桥"></div><div class="landmark-body"><span class="tag">拱桥</span><h3>文惠桥</h3><p>广西首座中承式钢管混凝土拱桥。</p></div></article>
+        <article class="landmark-card"><div class="img-box"><img data-key="landFenghuang" alt="凤凰岭大桥"></div><div class="landmark-body"><span class="tag">风雨桥</span><h3>凤凰岭大桥</h3><p>第 22 座跨江大桥，异形主塔。</p></div></article>
+        <article class="landmark-card"><div class="img-box"><img data-key="landMaanshan" alt="马鞍山"></div><div class="landmark-body"><span class="tag">观景</span><h3>马鞍山观景台</h3><p>俯瞰柳江大转弯与全城夜景。</p></div></article>
+        <article class="landmark-card"><div class="img-box"><img data-key="landLiuhou" alt="柳侯公园"></div><div class="landmark-body"><span class="tag">人文</span><h3>柳侯公园</h3><p>纪念柳宗元的千年人文园林。</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="scenic">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">SCENIC SPOTS</div>
+        <h2>景区介绍：1 家 5A、43 家 4A</h2>
+      </div>
+      <div class="accordion">
+        <div class="acc-item open"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicChengyang" alt="程阳八寨"></span><span><span class="level">5A</span>程阳八寨景区</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicChengyang" alt="程阳八寨"></div><p>三江侗族村寨，2000 余座吊脚楼、13 座鼓楼、11 座风雨桥，程阳永济桥为世界四大历史名桥之一。</p></div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicLongtan" alt="龙潭公园"></span><span><span class="level">4A</span>龙潭公园</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicLongtan" alt="龙潭公园"></div><p>市区南部，24 座喀斯特奇峰环抱镜湖与雷龙二潭，冬季“双潭烟雨”。</p></div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicLiujiang" alt="百里柳江"></span><span><span class="level">4A</span>百里柳江旅游景区</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicLiujiang" alt="百里柳江"></div><p>柳江城区段两岸青山、桥梁、夜景灯光连成百里画廊。</p></div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicMuseum" alt="工业博物馆"></span><span><span class="level">4A</span>柳州工业博物馆</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicMuseum" alt="工业博物馆"></div><p>火车头、汽车、机床，浓缩柳州百年工业史。</p></div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicLiuhou" alt="柳侯公园"></span><span><span class="level">4A</span>柳侯公园</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicLiuhou" alt="柳侯公园"></div><p>柳侯祠、罗池、柑香亭构成柳州人文核心。</p></div></div></div>
+        <div class="acc-item"><button class="acc-head" type="button"><span class="acc-title"><span class="img-box acc-thumb"><img data-key="scenicYufeng" alt="立鱼峰"></span><span><span class="level">4A</span>马鞍山 / 立鱼峰</span></span><span>▾</span></button><div class="acc-body"><div class="acc-inner"><div class="img-box"><img data-key="scenicYufeng" alt="立鱼峰"></div><p>市中心俯瞰柳州全景和柳江大桥经典机位。</p></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="culture">
+    <div class="container">
+      <div class="section-head">
+        <div class="kicker">ETHNIC CULTURE</div>
+        <h2>民族特色：壮歌、瑶舞、苗节、侗楼</h2>
+      </div>
+      <div class="culture-grid">
+        <article class="culture-card"><div class="img-box"><img data-key="cultureZhuang" alt="壮歌"></div><div class="culture-body"><h3>壮歌</h3><p>三月三对歌、抢花炮。</p></div></article>
+        <article class="culture-card"><div class="img-box"><img data-key="cultureYao" alt="瑶舞"></div><div class="culture-body"><h3>瑶舞</h3><p>长鼓、银饰、节庆舞步。</p></div></article>
+        <article class="culture-card"><div class="img-box"><img data-key="cultureMiao" alt="苗节"></div><div class="culture-body"><h3>苗节</h3><p>融水芦笙斗马节。</p></div></article>
+        <article class="culture-card"><div class="img-box"><img data-key="cultureDong" alt="侗楼"></div><div class="culture-body"><h3>侗楼</h3><p>鼓楼、风雨桥木构体系。</p></div></article>
+      </div>
+    </div>
+  </section>
+</主要的>
+
+<footer class="container">
+  <span>柳州城市档案 · 离线内置矢量图 + 一键换高清图</span>
+  <button class="top-btn" id="topBtn" type="button">回到顶部</button>
+</footer>
+
+<input type="file" id="filePicker" accept="image/*" hidden>
+
+<script>
+/* 离线高精度柳州主题 SVG 生成 */
+const enc = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+
+function wrap(inner, title, sub, c1='#0ea5e9', c2='#1e1b4b', accent='#f472b6') {
+  return enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${c2}"/><stop offset="55%" stop-color="${c1}"/><stop offset="100%" stop-color="#09101f"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity=".65"/><stop offset="100%" stop-color="#082f49" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="${accent}"/><stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="960" height="600" fill="url(#sky)"/>
+  ${inner}
+  <rect x="0" y="472" width="960" height="128" fill="rgba(5,9,18,.62)"/>
+  <text x="38" y="524" fill="#fff" font-size="36" font-weight="800" font-family="PingFang SC,Microsoft YaHei,sans-serif">${title}</text>
+  <text x="38" y="562" fill="#dbeafe" font-size="18" font-family="PingFang SC,Microsoft YaHei,sans-serif">${sub}</text>
+</svg>`);
+}
+
+function karst(y=360, color='#134e4a', op=.85) {
+  return `<path d="M0 ${y+140} L90 ${y-70} L150 ${y+10} L230 ${y-120} L320 ${y+20} L410 ${y-90} L500 ${y+30} L610 ${y-135} L720 ${y+10} L820 ${y-80} L960 ${y+40} L960 600 L0 600Z" fill="${color}" opacity="${op}"/>`;
+}
+
+function skyline(x, y, w, h, color='#38bdf8', op=.85) {
+  let s = '';
+  for (let i=0; i<w; i+=22) {
+    const bh = h * (0.45 + ((i*13)%50)/100);
+    s += `<rect x="${x+i}" y="${y-bh}" width="16" height="${bh}" fill="${color}" opacity="${op}"/>`;
+    s += `<rect x="${x+i+4}" y="${y-bh+10}" width="3" height="${Math.max(10,bh-20)}" fill="#e0f2fe" opacity=".35"/>`;
+  }
+  return s;
+}
+
+功能碗(base='#dc2626'，top='#fef3c7'，title="，sub="){ bowl(base='#dc2626', top='#fef3c7', title='', sub='') {
+返回换行('return '，title，sub，'#fb923c'，'#7f1d1d'，'#fde68a')；(`
+    <ellipse cx="480" cy="330" rx="260" ry="170" fill="#0f172a" opacity=".5" filter="url(#blur)"/>
+    <ellipse cx="480" cy="310" rx="220" ry="140" fill="#f8fafc"/>
+    <ellipse cx="480" cy="296" rx="192" ry="114" fill="${base}"/>
+    <path d="M330 295 Q410 245 480 290 T630 295" stroke="${top}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M350 320 Q430 275 500 315 T615 322" stroke="${top}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <ellipse cx="395" cy="255" rx="44" ry="20" fill="#facc15"/>
+    <ellipse cx="520" cy="260" rx="48" ry="20" fill="#22c55e"/>
+    <circle cx="465" cy="270" r="14" fill="#f59e0b"/><circle cx="500" cy="275" r="12" fill="#ef4444"/>
+    <path d="M360 180 Q420 110 490 145" stroke="#fff" stroke-width="7" opacity=".55" fill="none"/>
+    <path d="M540 175 Q590 105 650 140" stroke="#fff" stroke-width="6" opacity=".45" fill="none"/>
+  `, title, sub, '#fb923c', '#7f1d1d', '#fde68a');
+}
+
+Const ART={ ART = {
+英雄：换行('hero: ${喀斯特(330，'#0f3b2e'，.7)}(`
+<circle cx="760"cy="110"r="52"fill="#fde68a"opacity=".9"/>
+    ${karst(330,'#0f3b2e',${skyline(560,360,340,230,'#38bdf8',.85)})}
+    ${skyline(560,360,340,230,'#38bdf8',${[[120,140],[180,90],[690,180],[820,120]].map(([x,y])=>`<circle CX="${x}"cy="${y}"r="14"fill="#f472b6"opacity=".8"/>').join(")})}`<circle CX="${x}"cy="${y}"r="14"填满="#f472b6"opacity=".8"/>').join(")})}
+<rectx="735"y="105"宽度="58"height="255"填满="#60a5fa"opacity=".9"/>
+<rectx="0"y="360"宽度="960"height="240"填满="url(#water)"/>
+<路径d="M270390L350160L430390"中风="#f8fafc"中风-宽度="14"填满="none"/>
+    <path d="M350 160 L90 390 M350 160 L210 390 M350 160 L310 390 M350 160 L410 390 M350 160 L500 390 M350 160 L610 390"stroke="#e2e8f0"stroke-宽度="3" opacity=".85"/>
+<rectx="50"y="360"width="860"height="24"fill="#e2e8f0"/>
+    ${[[120,140],[180,90],[690,180],[820,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#f472b6" opacity=".8"/>`).加入('')}
+  `, '柳州 · 龙城', '山水工业城 · 螺蛳粉之都', '#1d4ed8', '#0f172a', '#f472b6'),
+
+bg横幅：wrap('${喀斯特(300)}${skyline(560，350，360，180)}<rect X="0"y="350"width="960"height="250"fill="url(#water)"/>'，'百里柳江'，'柳江绕城·壶城全景'，'#0284c7'，'#0f2c46')，bgBanner: wrap(`${karst(300)}${skyline(560,350,360,180)}<rectx="0" y="350" width="960" height="250" fill="url(#water)"/>`, '百里柳江', '柳江绕城 · 壶城全景', '#0284c7', '#0f2c46'),('${喀斯特(300)}${skyline(560，350，360，180)}<rect X="0"y="350"width="960"height="250"fill="url(#water)"/>'，'百里柳江'，'柳江绕城·壶城全景'，'#0284c7'，'#0f2c46')，bgBanner: wrap(`${karst(300)}${skyline(560,350,360,180)}<rectx="0" y="350" width="960" height="250" fill="url(#water)"/>`, '百里柳江', '柳江绕城 · 壶城全景', '#0284c7', '#0f2c46'),
+  bg1: wrap('<circle cx="700"cy="120"r="60"fill="#f59e0b"opacity=".8"/><路径d="M0420Q260220460400T960380l960600L0600Z"fill="#1e293b"/><椭圆cx="380"cy="420"rx="160"ry="46"fill="#38bdf8"opacity=".4"/>', '白莲洞与柳江人', '华南史前文化遗址', '#475569', '#0f172a', '#fbbf24'),bg1: wrap('<circle cx="700"cy="120"r="60"fill="#f59e0b"opacity=".8"/><路径d="M0420Q260220460400T960380l960600L0600Z"fill="#1e293b"/><椭圆cx="380"cy="420"rx="160"ry="46"fill="#38bdf8"opacity=".4"/>', '白莲洞与柳江人', '华南史前文化遗址', '#475569', bg1: wrap('<circle cx="700"cy="120"r="60"fill="#f59e0b"opacity=".8"/><路径d="M0420Q260220460400T960380l960600L0600Z"fill="#1e293b"/><椭圆cx="380"cy="420"rx="160"ry="46"fill="#38bdf8"opacity=".4"/>', '白莲洞与柳江人', '华南史前文化遗址', '#475569', '#0f172a', '#fbbf24'),bg1: wrap('<circle cx="700"cy="120"r="60"fill="#f59e0b"opacity=".8"/><路径d="M0420Q260220460400T960380l960600L0600Z"fill="#1e293b"/><椭圆cx="380"cy="420"rx="160"ry="46"fill="#38bdf8"opacity=".4"/>', '白莲洞与柳江人', '华南史前文化遗址', '#475569', 美国的"#fbbf24", '#fbbf24'),
+BG2:wrap('<rect x="380"y="230"width="180"height="150"fill="#f8fafc"/><多边形点="340，235470，150600，235"fill="#b91c1c"/><circle cx="170"cy="280"r="85"fill="#16a34a"opacity=".75"/>'，'柳宗元治柳'，'柳侯祠·种柳柳江边'，'#15803d'，'#0f2c22'，现在,我们要做的是,)，bg2: wrap('<rect x="380"y="230"width="180"height="150"fill="#f8fafc"/><polygon points="340，235470，150600，235"fill="#b91c1c"/><circle cx="170"cy="280"r="85"fill="#16a34a"opacity=".75"/>', '柳宗元治柳', '柳侯祠 · 种柳柳江边', '#15803d', '#0f2c22', 现在,我们要做的是,),:wrap('<rect x="380"y="230"width="180"height="150"fill="#f8fafc"/><多边形点="340，235470，150600，235"fill="#b91c1c"/><circle cx="170"cy="280"r="85"fill="#16a34a"opacity=".75"/>'，'柳宗元治柳'，'柳侯祠·种柳柳江边'，'#15803d'，'#0f2c22'，现在,我们要做的是,)，bg2: wrap('<rect x="380"y="230"width="180"height="150"fill="#f8fafc"/><polygon points="340，235470，150600，235"fill="#b91c1c"/><circle cx="170"cy="280"r="85"fill="#16a34a"opacity=".75"/>', '柳宗元治柳', '柳侯祠 · 种柳柳江边', '#15803d', '#0f2c22', 现在,我们要做的是,),
+BG3:wrap('<rect x="0"y="360"width="960"height="240"fill="url(#water)"/><路径d="M210370L430370L380450L260450Z"fill="#d97706"/><rect x="316"y="190"width="10"height="180"fill="#e2e8f0"/><多边形点数="320，200460，320320，320"fill="#fef3c7"/>'，'桂中商埠'，'柳江码头与商贸往来'，'#0c4a6e'，'#172554'，'#fb923c')，bg3: wrap('<rect X="0"y="360"width="960"height="240"fill="url(#水)"/><路径d="M210370L430370L380450L260450Z"fill="#d97706"/><rect X="316"y="190"width="10"height="180"fill="#e2e8f 0"/><polygon points="320，200460，320320，320"fill="#fef3c7"/：wrap('<rectx="0"y="360"宽度="960"height="240"填满="url(#water)"/><路径d="M210370L430370L380450L260450Z"填满="#d97706"/><rectx="316"y="190"宽度="10"height="180"填满="#e2e8f0"/><多边形点数="320，200460，320320，320"填满="#fef3c7"/>'，'桂中商埠'，'柳江码头与商贸往来'，'#0c4a6e'，'#172554'，'#fb923c')，bg3: >', '桂中商埠', '柳江码头与商贸往来', '#0c4a6e', '#172554', '#fb923c'),('<rect x="0"y="360"width="960"height="240"fill="url(#水)"/><路径d="M210370L430370L380450L260450Z"fill="#d97706"/><rect x="316"y="190"width="10"height="180"fill="#e2e8f 0"/><polygon points="320，200460，320320，320"fill="#fef3c7"/>', '桂中商埠', '柳江码头与商贸往来', '#0c4a6e', '#172554', '#fb923c'),
+BG4:wrap('<路径d="M80440L140270L200440M180440L240270L300440"fill="#475569"/><rect X="380"y="240"width="90"height="200"fill="#64748b"/><rect X="500"y="190"宽度="70"高度="250"填充="#38bdf8"不透明度="。8"/><circle CX="720"cy="320"r="54"fill="none"stroke="#f59e0b"stroke-width="12"/>'，'广西最大工业城市'，'汽车·机械·钢铁'，'#334155'，'#0f172a'，'#38bdf8')，bg4: wrap('<路径d="M80440L140270L200440M180440L240270L300440"fill="#475569"/><rect X="380"y="240"width="90"height="200"fill="#64748b"/><rect X="500"y="190"width="70"height="250"fill:wrap('<路径d="M80440L140270L200440M180440L240270L300440"填满="#475569"/><rectX="380"y="240"宽度="90"height="200"填满="#64748b"/><rectX="500"y="190"宽度="70"高度="250"填充="#38bdf8"不透明度="。8"/><circle CX="720"cy="320"r="54"填满="none"中风="#f59e0b"中风-宽度="12"/>'，'广西最大工业城市'，'汽车·机械·钢铁'，'#334155'，'#0f172a'，'#38bdf8')，bg4: ="#38bdf8"opacity=".8"/><圆cx="720"cy="320"r="54"填满="none"中风="#f59e0b"中风-宽度="12"/>', '广西最大工业城市', '汽车 · 机械 · 钢铁', '#334155', '#0f172a', '#38bdf8'),('<路径d="M80440L140270L200440M180440L240270L300440"fill="#475569"/><rect X="380"y="240"width="90"高度="200"fill="#64748b"/><rect X="500"y="190"宽度="70"高度="250"填充="#38bdf8"不透明度="。8"/><圆cx="720"cy="320"r="54"fill="none"stroke="#f59e0b"stroke-width="12"/>', '广西最大工业城市', '汽车 · 机械 · 钢铁', '#334155', '#0f172a', '#38bdf8'),
+
+econBanner:wrap('<rect x="80"y="310"width="70"height="130"fill="#38bdf8"opacity=".7"/><rect x="180"y="250"width="70"height="190"fill="#38bdf8"opacity=".8"/><rect x="280"y="190"width="70"height="250"fill="#60a5fa"/><rect x="380"y="130"width="70"height="310"fill="#f472b6"/><多段线点="80，280220，210360，130520，170760，80"fill="none"stroke="#fde68a"stroke-width="8"/><text x="620"y="250"fill="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>'，柳econBanner: wrap ()<rectx="80"y="310"宽度="7:wrap('<rect x="80"y="310"width="70"高度="130"fill="#38bdf8"opacity=".7"/><rect x="180"y="250"width="70"高度="190"fill="#38bdf8"opacity=".8"/><rect x="280"y="190"width="70"高度="250"fill="#60a5fa"/><rect x="380"y="130"width="70"高度="310"fill="#f472b6"/><多段线点="80，280220，210360，130520，170760，80"fill="none"stroke="#fde68a"stroke-width="8"/><text x="620"y="250"fill="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>'，'柳econBanner: wrap('<rect x="80"y="310"width=0"height="130"填满="#38bdf8"opacity=".7"/><rectx="180"y="250"wid th="70"height="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"height="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"height="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3310"宽度=0"高度="130"fill="#38bdf8"opacity=".7"/><rectx="180"y="250"wid th="70"高度="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-font-family="sans-serif">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3310"宽度=0"高度="130"fill="#38bdf8"opacity=".7"/><rectx="180"y="250"wid th="70"高度="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family=serif">3096.91亿<a8高度=cy130"填满="#38bdf8"opacity=".7"/><rectx="180"y="250"wid th="70"高度="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y=""130"宽度="70"高度="310"fill="#f472b6"/><折线点="80，280220，210360，130520，170760，80"fill="none"中风="#fde68a"行程-宽度="8"/><text x="620"y="250"fill="#fde68a"font-size="48"font-weight="900"font-family="sans->3096.91亿<a8高度=cy130"填满="#38bdf8"opacity=".7"/><rectx="180"y="250"wid th="70"高度="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y=""130"宽度="70"高度="310"fill="#f472b6"/><折线点="80，280220，210360，130520，170760，80"fill="none"stroke="#fde68a"行程-宽度="8"/><text x="620"y="250"fill="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33><rectx="1="#38bdf8"opacity=".7""/><rectx="rectx="180"y="250""wid th="th="70""高度="="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿<">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33><rectx="1="#38bdf8"opacity=".7""/><rectx="rectx="180"y="250""wid th="th="70""高度="="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33><rectx="1="#38bdf8"opacity=".7""/><rectx="rectx="180"y="250""wid th="th="70""高度="="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"stroke="#fde68a"行程-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size=><rectx="rectx="180"y="250""wid th="th="70""高度="="190"填满="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"stroke="#fde68a"行程-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿</text>', 州经济运行', '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33', '#fb923c'),, '2025 GDP 增长 6.2%', '#1e3a8a', '#0c1b33><rectx="180"y="250"wid th="70"高度="190"fill="#38bdf8"opacity=".8"/><rectx="280"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"stroke="#fde68a"行程-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900"font-family="sans-serif">3096.91亿<', '#fb923c'),"y="190"宽度="70"高度="250"填满="#60a5fa"/><rectx="380"y="130"宽度="70"高度="310"填满="#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"中风="#fde68a"中风-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900-weight="900"font-family="sans-serif">3096。91亿<'，'#fb923c')，sans-serif">3096.91亿<', '#fb923c'),"#f472b6"/><折线点="80，280220，210360，130520，170760，80"填满="none"stroke="#fde68a"stroke-宽度="8"/><text x="620"y="250"填满="#fde68a"font-size="48"font-weight="900-weight="900"font-family="sans-serif">3096。91亿<'，'#fb923c')，sans-serif">3096.91亿<', '#fb923c'),
+econCar:wrap('<路径d="M180350Q240250370240L560240Q650255710350Z"fill="#e2e8f0"/><circle CX="290"cy="365"r="50"fill="#0f172a"stroke="#38bdf8"stroke-width="10"/><circle CX="610"cy="365"r="50"fill="#0f172a"stroke="#38bdf8"stroke-width="10"/><路径d="M760250 L810220"stroke="#4ade80"stroke-width="10"stroke-linecap="round"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar:wrap('<路径d="M180350Q240250370240L560240Q650255710350Z"fill="#e2e8f0"/><circle CX="290"cy="365"r="50"fill="#0f172a"stroke="#38 BBDF:wr)，econCar: :wrap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"#38bdf8"行程-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="round"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: ap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><circle('<路径d="M180350Q240250370240L560240Q650255710350Z"fill="#e2e8f0"/><circle CX="290"cy="365"r="50"fill="#0f172a"stroke="#38 BBDF:wr:wrap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"stroke-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"#38bdf8"stroke-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"stroke-宽度="10"stroke-linecap="round"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: ap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="# CX-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"stroke-宽度="10"stroke-linecap="round"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: ap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"stroke-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"stroke-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"stroke-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: 8"sbdf8"中风-宽度="10"/><circle CX-宽度="10"/><路径d="M760250 L810220"中风="#4ade80"中风-宽度="10"中风-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: ap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><路径d="M760250 L810220"中风="#troke-width="10"/><circle CX="610"cy="365"r="50"fill="#0f172a"stroke="#38bdf8"stroke-width="10"/><路径D="M760250L810220"stroke="#4ade80"stroke-width="1('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38 BBDF:wrap('<路径d="M"610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#ade80"中风-宽度="10"中风-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: 8"stroke-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"stroke-宽度="10"/><路径D="M760250L810220"stroke="#4ade80"stroke-宽度="1('<路径d="#38bdf8"中风-宽度="10"/><路径D="M760250L810220"中风="#4ade80"中风-宽度="1，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: 8"中风-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><路径D="M760250L810220"中风="#4ade80"中风-宽度="1('<路径d="#38bDF8"行程-宽度="10"/><路径D="M760250L810220"stroke="#4ade80"行程-宽度="1('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38 BBDF：填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38 BBDF:wrap('<路径d="M"610"cy="365"r'<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38 BBDF：填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"中风="#38 BBDF:wrap('<路径d=="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: 8"中风-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><路径D="M760250L810220"中风="#4ade80"中风-宽度="1('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke=610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><路径d="M760250 L810220"中风="#4ade80"中风-宽度="10"中风-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，econCar: 8"stroke-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"stroke-宽度="10"/><路径D="M760250L810220"stroke="#4ade80"stroke-宽度="1('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"中风="#38 BBDF:wrap('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle CX="290"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><路径d="M760250 L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#0"中风-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle cx="290"cy="365"r="50"填满="#0f172a"中风="#38 bbdf8"中风-宽度="10"/><circle cx="610"cy="365"r="50"填满="#0f172a"中风="#38bdf8"中风-宽度="10"/><path d="M760250L810220"中风="#4ade80"中风-宽度="10"中风-linecap="圆形"/>', '新能源汽车之都', '年产 106.1 万辆', '#1d4ed8', '#0f172a', '#38bdf8'),bdf8')，econCar: 8"行程-宽度="10"/><circle CX="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><路径D="M760250L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，('<路径d="M180350Q240250370240L560240Q650255710350Z"填满="#e2e8f0"/><circle cx="290"cy="365"r="50"填满="#0f172a"stroke="#38 bbdf8"行程-宽度="10"/><circle cx="610"cy="365"r="50"填满="#0f172a"stroke="#38bdf8"行程-宽度="10"/><path D="M760250L810220"stroke="#4ade80"行程-宽度="10"stroke-linecap="圆形"/>'，'新能源汽车之都'，'年产106.1万辆'，'#1d4ed8'，'#0f172a'，'#38bdf8')，
+econ Steel:wrap('<rect X="160"y="230"width="220"height="180"fill="#475569"/><rect X="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><path d="M610360L740260"stroke="#f59e0b"stroke-width="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: Steel:wrap('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><circle cx="680"cy="240"r="28"填满="#fb923c"/><path d="M610360L740260"stroke="#f59e0b"stroke-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: ('<rectX="160"y="230"宽度="220"height="180"fill="#475569"/><rectX="430"y="180"宽度="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><path d="M610360L740260"stroke="#f59e0b"stroke-宽度="14"/>''<rectx="0"y="360"宽('<rect X="160"y="230"width="220"height="180"fill="#475569"/><rect X="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"s钢：包裹Steel:wrap('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><circle cx="680"cy="240"r="28"填满="#fb923c"/><path d="M610360L740260"中风="#f59e0b"中风-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: ('<rectX="160"y="230"宽度="220"height="180"fill="#475569"/><rectX="430"y="180"宽度="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><path d="M610360L740260"stroke="#f59e0b"stroke-宽度="14"/>''<rectx="0"y=度="960"height="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度='钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),('<rect x="160"y="230"width="220"height="180"fill="#475569"/><rect x="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/宽度="960"height="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度='钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),('<rect x="160"y="230"width="220"height="180"fill="#475569"/><rect x="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><><circl/><rectX="370"y="260"宽度='钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),('<rect x="160"y="230"width="220"height="180"fill="#475569"/><rect x="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><><e cx="680"cy="240"r="28"填满="#fb923c"/><路径D="M610360L740260"中风="#f59e0b"s钢：包裹('<rectX="160"y="230"宽度="220"height="180"fill="#475569"/><rectX="430"y="180"宽度="150"height="230"fill="#64748b"/><circle CX="680"cy="240"r="28"fill="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"stroke-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),path d="M610360L740260"中风="#f59e0b"中风-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#cx="680cx="680"cy="240"r="28"填满="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"s钢：包裹('<rectX="160"y="230"宽度="220"高度="180"fill="#475569"/><rectX="430"y="180"宽度="150"高度="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><path d="M610360L740260"stroke="#f59e0b"行程-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')，econSteel: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),path d="M610360L740260"stroke="#f59e0b"行程-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#cx="cy="240"r="28"填满="#fb923c"/><路径D="M610360L740260"中风="#f59e0b"s钢：包裹('<rectX="160"y="230"宽度="220"height="180"fill="#475569"/><rectX="430"y="180"宽度="150"height="230"fill="#64748b"/><circle CX="680"cy="240"r="28"fill="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"stroke-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),path d="M610360L740260"中风="#f59e0b"中风-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#11182cy="240"r="28"填满="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"s钢：包裹('<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><circle cx="680"cy="240"r="28"填满="#fb923c"/><path d="M610360L740260"中风="#f59e0b"中风-宽度="14"/>'，'钢铁与机械'，'柳钢·柳工'，'#374151'，'#111827'，'#fb923c')钢铁公司: troke-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),path d="M610360L740260"中风="#f59e0b"中风-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', 7', '#fb923c'),'<rect X="160"y="230"width="220"height="180"fill="#475569"/><rect X="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><路径D="M610360L740260"stroke="#f59e0b"stroke-width="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),', '#111827', '#fb923c'),'<rect X="160"y="230"width="220"height="180"fill="#475569"/><rect X="430"y="180"width="150"height="230"fill="#64748b"/><circle cx="680"cy="240"r="28"fill="#fb923c"/><路径D="M610360L740260"stroke="#, '#fb923c'),'<rectX="160"y="230"宽度="220"height="180"填满="#475569"/><rectX="430"y="180"宽度="150"height="230"填满="#64748b"/><circle cx="680"cy="240"r="28"填满="#fb923c"/><路径D="M610360L740260"中风="#f59e0b"中风-宽度="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),', '#111827', '#fb923c'),f59e0b"stroke-width="14"/>', '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),, '钢铁与机械', '柳钢 · 柳工', '#374151', '#111827', '#fb923c'),
+econtech:wrap('<rect X="260"y="190"width="150"height="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-width="6"/><rect X="560"y="170"width="160"height="170"rx="20"fill="#1e3a8a"stroke="#38bdf8"st roke-width="6"/><路径D="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econtech:wrap('<rect X="260"y="190"width="150"height="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-width="6"/><rect X="560"y="170"宽度="160"高度="170"rx="20:wrap('<rectX="260"y="190"宽度="150"height="150"rx="20"填满="#312e81"中风="#a78bfa"中风-宽度="6"/><rectX="560"y="170"宽度="160"height="170"rx="20"填满="#1e3a8a"中风="#38bdf8"st roke-宽度="6"/><路径D="M410260L560250"中风="#f472b6"中风-宽度="8"中风-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econTech: "fill="#1e3a8a"stroke="#38bdf8"stroke-width="6"/><路径d="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dasharray="1410"/>', '新兴产业', 'AI 与机器人产值破 200 亿', '#1e1b4b', '#111c3a','#a78bfa')，('<rec"260"260"y="190"宽度="150"height="150"rx="20"填满="#312e81"stroke="#a78bfa"stroke-宽度="6"/><rectX="560"y="170"宽度="160"height="170"rx="20"填满="#1e3a8a"stroke="#38bdf8"st roke-宽度="6"/><路径D="M410260L560250"stroke="#f472b6"stroke-宽度="8"stroke-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econTech: "fill="#1e3a8a"stroke="#38bdf8"stroke-width="6"/><路径d="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dasharray="1410"/>', '新兴产业', 'AI 与机器人产值破 200 亿', '#1e1b4b', '#111c3a',"y="190"宽度="150"height="150"rx="20"填满="#312e81"中风="#a78bfa"中风-宽度="6"/><rectX="560"y="170"宽度="160"height="170"rx="20"填满="#1e3a8a"中风="#38bdf8"st roke-宽度="6"/><路径D="M410260L560250"中风="#f472b6"中风-宽度="8"中风-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econTech: "fill="#1e3a8a"stroke="#38bdf8"stroke-width="6"/><路径d="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dasharray="1410"/>', '新兴产业', 'AI 与机器人产值破 200 亿', '#1e1b4b', '#111c3a',t X="260"y="190"宽度=)，('<rec"260"y="190"宽度="150"height="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-宽度="6"/><rectX="560"y="="150"height="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-宽度="6"/><rectX="560"y="170"宽度="160"height="170"rx="20"fill="#1e3a8a"stroke="#38bdf8"st roke-宽度="6"/><路径D="M410260L560250"stroke="#f472b6"stroke-宽度="8"stroke-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econTech: "fill="#1e3a8a"stroke="#"150"高度="150"rx="20"填满="#312e81"中风="#a78bfa"中风-宽度="6"/><rectX="560"y="170"宽度="160"高度="170"rx="20"填满="#1e3a8a"中风="#38bdf8"中风-宽度="6"/><路径d="M410260L560250"stro，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，econTech: "fill="#1e3a8a"stroke="#"150"高度="150"rx="20"填满="#312e81"中风="#a78bfa"中风-宽度="6"/><rectX="560"y="170"宽度="160"高度="170"rx="20"填满="#1e3a8a"中风="#38bdf8"中风-宽度="6"/><路径d="M410260L560250"中风="#f472b6"中风-宽度="8"中风-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，)，('<rectX="260"y="190"宽度="150"高度="150"rx="20"填满="#312e81"中风="#a78bfa"中风-宽度="6"/><rectX="560"y="170"宽度="160"高度="170"rx="20"填满="#1e3a8a"中风="#38bdf8"中风-宽度="6"/><路径d="M410260L560250"strokbdf8"stroke-width="6"/><路径d="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dasharray="1410"/>', '新兴产业', 'AI 与机器人产值破 200 亿', '#1e1b4b', '#111c3a',t X="260"y="190"width="150"高度="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-width="6"/><rect X="560"y="170"width="160"高度="170"rx="20"fill="#1e3a8a"stroke="#38bdf8"stroke-width="6"/><路径d="M410260L560250"stroke="#f472b6"stroke-width="8"stroke-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，)，('<rect X="260"y="190"width="150"高度="150"rx="20"fill="#312e81"stroke="#a78bfa"stroke-width="6"/><rect X="560"y="170"width="160"高度="170"rx="20"fill="#1e3a8a"stroke="#econTrade:wrap('<rect X="0"y="360"width="960"height="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z" fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrap：'<rectX="0"y="360"宽度="960"height="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=('<rect X="0"y="360"width="960"height="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z" fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrap:wrap('<rectX="0"y="360"宽度="960"height="240"填满="url(#：wrap(bdf8"中风-宽度="6"/><路径d="M410260L560250"中风="#f472b6"中风-宽度="8"中风-dashray="1410"/>'，'新兴产业'，'AI与机器人产值破200亿'，'#1e1b4b'，'#111c3a'，'#a78bfa')，
+econTrade:wrap('<rect X="0"y="360"width="960"height="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrap：'<rectX="0"y="360"宽度="960"height="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=('<rect X="0"y="360"width="960"height="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z" fill="#fb923c"/><rect X="370"y="260"width=econTrade：包：wrap('<rectX="0"y="360"宽度="960"height="240"填满=y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z" 填满="#fb923c"/><rectX="370"y="260"widtH=econTrade:wrap：'<rectX="0"y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=('<rectX="0"y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z" 填满="#fb923c"/><rectX="370"y="260"宽度=econTrade：包：wrap('<rectX="0"y="360"宽度="960"高度="240"填满=water)"/><路径d="M240340L660340L600410L0"y="360"width="96water)"/><路径d="M240340L660340L600410L0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrap：'<rectX="0"y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=('<rect X="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrap:wrap('<rectX="0"y="360"宽度="960"高度="240"填满=water)"/><路径D=300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=econTrade:wrap：'<rectX="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="960/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=econTrade:wrap：'<rectX="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="高度="240"填满="URL(#water)"/><路径d=填满="#fb923c"/><rectX="370"y="260"宽度=econTrade:wrap：'<rectX="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410z"fill ="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="960/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=econTrade:wrap：'<rectX="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="高度="240"填满="URL(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度='<rect X="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z" fill="#fb923C"/><rect X="370"y="260"width=econTrade:wrapheight="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=填满="#fb923c"/><rectX="370"y="260"宽度='<rect X="0"y="360"width="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rect X="370"y="260"width=econTrade:wrapheight="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度='<rectx="0"y="360"宽度="960"高度="240"填满="url(#water)"/><路径d="M240340L660340L600410L300410Z"填满="#fb923c"/><rectX="370"y="260"宽度=('<rectx="0"y="360"宽度="960"高度="240"fill="url(#water)"/><路径d="M240340L660340L600410L300410Z"fill="#fb923c"/><rectX="370"y="260"宽度=
