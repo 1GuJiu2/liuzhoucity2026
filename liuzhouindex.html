@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龙城柳州 · 山水工业名城</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 数据可视化 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- 优雅中文字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+          colors: {
+            liu: {
+              ink: '#0d2229',       // 黛青墨色
+              deep: '#10313b',      // 深潭青
+              teal: '#18636e',      // 柳江碧青
+              jade: '#2f9c8f',      // 翠玉水色
+              mist: '#f2f7f6',      // 山水薄雾
+              paper: '#fafbfa',     // 宣纸暖白
+              bauhinia: '#e273a3',  // 紫荆粉
+              bauhiniaSoft: '#fdf1f6',
+              amber: '#eb7638',     // 螺蛳粉暖琥珀橙
+              amberSoft: '#fff4ed',
+              gold: '#d4a351',      // 铜鼓古金
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #fafbfa;
+      color: #162b33;
+      overflow-x: hidden;
+    }
+
+    /* 玻璃拟态导航栏 */
+    .nav-glass {
+      background: rgba(13, 34, 41, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: color 0.25s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 0;
+      height: 2px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #e273a3, #eb7638);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .nav-link.active {
+      color: #f8b4d0;
+    }
+
+    /* Hero 视差与暗角蒙版 */
+    .hero-overlay {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(226, 115, 163, 0.24), transparent 46%),
+        radial-gradient(circle at 82% 20%, rgba(235, 118, 56, 0.20), transparent 42%),
+        linear-gradient(180deg, rgba(9, 25, 31, 0.74) 0%, rgba(13, 34, 41, 0.56) 45%, rgba(13, 34, 41, 0.88) 100%);
+    }
+
+    .hero-bg-img {
+      will-change: transform;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* 优雅的图片容器与骨架加载动效 */
+    .img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #10313b 0%, #1d5c66 55%, #2f9c8f 100%);
+    }
+
+    .img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 1.8s infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .img-wrap.loaded::before {
+      display: none;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .photo-img {
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .photo-img.is-loaded {
+      opacity: 1;
+    }
+
+    .card-lift {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .card-lift:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px -18px rgba(13, 34, 41, 0.22);
+    }
+
+    .card-lift:hover .photo-img {
+      transform: scale(1.06);
+    }
+
+    /* 筛选按钮 */
+    .filter-pill.active {
+      background: linear-gradient(135deg, #18636e 0%, #2f9c8f 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 22px -8px rgba(24, 99, 110, 0.55);
+    }
+
+    /* 滚动淡入动画 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 漂浮紫荆花瓣 */
+    @keyframes floatPetal {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    .petal-drift {
+      animation: floatPetal 7s ease-in-out infinite;
+    }
+
+    /* 弹窗动效 */
+    .modal-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-liu-bauhinia/25 selection:text-liu-ink">
+
+  <!-- 顶部玻璃拟态导航栏 -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-liu-bauhinia via-liu-amber to-liu-jade flex items-center justify-center shadow-lg shadow-liu-bauhinia/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3c2.2 2.8 5 4 5 7.4a5 5 0 01-10 0C7 7 9.8 5.8 12 3z" />
+            <path d="M3 17.5c2.6-2 5.2-2 7.8 0s5.2 2 7.8 0 2.1-1 2.4-1.3" stroke-linecap="round" />
+            <path d="M3 20.8c2.6-2 5.2-2 7.8 0s5.2 2 7.8 0" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-white font-serif font-bold text-lg tracking-wider">龙城柳州</div>
+          <div class="text-[10px] text-teal-200/80 tracking-[0.22em] uppercase">Liuzhou · Magazine</div>
+        </div>
+      </a>
+
+      <!-- 桌面导航 -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-200">
+        <a href="#background" class="nav-link hover:text-white">城市背景</a>
+        <a href="#economy" class="nav-link hover:text-white">经济发展</a>
+        <a href="#cuisine" class="nav-link hover:text-white">柳州美食</a>
+        <a href="#landmarks" class="nav-link hover:text-white">地标景区</a>
+        <a href="#culture" class="nav-link hover:text-white">民族特色</a>
+        <a href="#development" class="nav-link hover:text-white">发展脉络</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#cuisine" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/15 transition">
+          <span>探索烟火</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <!-- 移动端汉堡按钮 -->
+        <button id="mobileMenuBtn" aria-label="展开菜单" class="lg:hidden p-2 rounded-xl text-white hover:bg-white/10 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端抽屉 -->
+    <div id="mobileMenu" class="hidden lg:hidden px-4 pb-5 pt-2 border-t border-white/10 bg-liu-ink/95">
+      <div class="grid grid-cols-2 gap-2 text-sm text-slate-100">
+        <a href="#background" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">城市背景</a>
+        <a href="#economy" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">经济发展</a>
+        <a href="#cuisine" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">柳州美食</a>
+        <a href="#landmarks" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">地标景区</a>
+        <a href="#culture" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">民族特色</a>
+        <a href="#development" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">发展脉络</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 沉浸式全屏 Hero 视差大图 -->
+  <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+    <!-- 实景视差背景层 -->
+    <div class="absolute inset-0 z-0 overflow-hidden bg-liu-ink">
+      <img
+        id="heroBgImg"
+        src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=2000&q=80"
+        alt="山水画卷与城市风光"
+        class="hero-bg-img w-full h-full object-cover object-center opacity-70 scale-105"
+        onerror="this.style.display='none'"
+      />
+      <div class="hero-overlay absolute inset-0"></div>
+      <!-- 紫荆花装饰 SVG -->
+      <svg class="petal-drift absolute top-28 right-[12%] w-28 h-28 text-liu-bauhinia/25 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 8 C64 26 80 22 86 38 C92 54 72 68 58 64 C54 80 46 88 42 74 C36 60 16 64 14 48 C12 32 34 26 50 8 Z"/>
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+        <!-- 左侧杂志风主标题 -->
+        <div class="lg:col-span-7 text-white">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-pink-100 mb-6">
+            <span class="w-2 h-2 rounded-full bg-liu-bauhinia animate-pulse"></span>
+            广西中部偏北 · 百里柳江画廊 · 国家历史文化名城
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.12]">
+            龙城柳州<br />
+            <span class="bg-gradient-to-r from-teal-200 via-pink-200 to-orange-200 bg-clip-text text-transparent">
+              山水工业名城
+            </span>
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-teal-50/90 max-w-2xl leading-relaxed font-light">
+            江流曲似九回肠，满城芳菲紫荆开。这是一座把<strong class="font-semibold text-white">硬核工业美学</strong>、
+            <strong class="font-semibold text-white">热辣市井烟火</strong>与<strong class="font-semibold text-white">碧绿喀斯特山水</strong>揉进同一幅画卷的宝藏之城。
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a href="#landmarks" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-liu-amber to-orange-400 text-white font-semibold text-sm shadow-xl shadow-liu-amber/30 hover:brightness-110 transition flex items-center gap-2">
+              <span>启程云游龙城</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="#cuisine" class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-semibold text-sm transition">
+              品鉴地道螺蛳粉
+            </a>
+          </其他>
+        </其他>
+
+        <!-- 右侧浮层核心数据卡 -->
+        <其他 班级="lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
+          <其他 班级="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <其他 班级="text-[11px] uppercase tracking-[0.18em] text-teal-200/85">建城历史</其他>
+            <其他 班级="mt-1.5 font-serif text-3xl font-bold">2100<跨度 班级="text-base text-pink-200 ml-0.5">+年</跨度></其他>
+            <其他 班级="mt-1 text-xs text-teal-50/80">西汉置潭中县</其他>
+          </其他>
+
+          <其他 班级="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <其他 班级="text-[11px] uppercase tracking-[0.18em] text-orange-200/90">产业实力</其他>
+            <其他 班级="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-orange-100">制造重镇</其他>
+            <其他 班级="mt-1 text-xs text-teal-50/80">汽车 · 钢铁 · 机械</其他>
+          </其他>
+
+          <其他 班级="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <其他 班级="text-[11px] uppercase tracking-[0.18em] text-pink-200/90">城市花事</其他>
+            <其他 班级="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-pink-100">30万<跨度 班级="text-base ml-0.5">株</跨度></其他>
+            <其他 班级="mt-1 text-xs text-teal-50/80">满城洋紫荆花海</其他>
+          </其他>
+
+          <其他 班级="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <其他 班级="text-[11px] uppercase tracking-[0.18em] text-teal-200/90">美食名片</其他>
+            <其他 班级="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-teal-100">螺蛳粉</其他>
+            <其他 班级="mt-1 text-xs text-teal-50/80">百亿级全产业链</其他>
+          </其他>
+        </其他>
+      </其他>
+
+      <!-- 底部滚动提示 -->
+      <其他 班级="mt-14 hidden sm:flex items-center gap-3 text-xs text-teal-100/70 tracking-[0.2em] uppercase">
+        <跨度 班级="w-8 h-px bg-teal-200/50"></跨度>
+        <跨度>Scroll to Explore</跨度>
+      </其他>
+    </其他>
+  </部分>
+
+  <!-- 2. 城市背景 -->
+  <部分 身份标识="background" 班级="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:PX-8">
+    <其他 班级="reveal grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <!-- 左侧杂志拼图 -->
+      <其他 班级="lg:col-span-6 relative">
+        <其他 班级="img-wrap rounded-[2rem] shadow-2xl shadow-liu-ink/15 aspect-[4/3]">
+          <IMG
+            src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=裁剪&w=1200&q=80"
+            alt="柳州山水与城廓风光"
+            加载中="懒惰"
+            班级="photo-img w-full h-full object-over"
+          />
+          <其他 班级="absolute inset-0 bg-gradient-to-t from-liu-ink/60 via-transparent to-transparent z-[3]"></其他>
+          <其他 班级="absolute bottom-5 left-5 right-5 z-[4] text-white">
+            <其他 班级="text-xs tracking-[0.2em] uppercase text-pink-200">Geography & Heritage</其他>
+            <其他 班级="font-serif text-xl font-bold mt-0.5">“山环水绕，如浮玉壶”</其他>
+          </其他>
+        </其他>
+        <!-- 悬浮人文引语卡 -->
+        <其他 班级="hidden sm:block absolute -bottom-6 -right-6 bg-white rounded-3xl p-5 shadow-xl border border-slate-100 max-w-xs z-10">
+          <其他 班级="text-[11px] font-bold text-liu-teal tracking-widest uppercase">千年刺史文脉</其他>
+          <p 班级="mt-1.5 font-serif text-sm text-liu-ink leading-relaxed">
+            “柳州柳刺史，种柳柳江边。”
+          </p>
+          <p 班级="mt-1 text-xs text-slate-500">—— 唐 · 柳宗元治柳遗韵</p>
+        </其他>
+      </其他>
+
+      <!-- 右侧文案 -->
+      <其他 班级="lg:col-span-6">
+        <跨度 班级="内嵌-柔性项目-中心间距-2px-3.5PY-1圆角-全bg-liu-mist文本-liu-teal文本-xs字体-半粗体跟踪-更宽的大写">
+          01 / City Background
+        </跨度>
+        <h2 班级="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink leading-tight">
+          壶城山水间，<br 班级="hidden sm:block" />千年龙城风骨
+        </h2>
+        <p 班级="mt-5 text-slate-600 leading-relaxed">
+          柳州，简称“柳”，别称“龙城”“壶城”，地处广西壮族自治区中部偏北。一条碧绿的柳江绕城蜿蜒，形成天然的“U”形画廊，四周喀斯特奇峰耸立，气候温和湿润、四季常青，是桂中地区至关重要的交通与物流枢纽。
+        </p>
+        <p 班级="mt-4 text-slate-600 leading-relaxed">
+          自公元前 111 年西汉置潭中县以来，柳州已走过两千余载春秋。唐代文学家<strong>柳宗元</strong>任柳州刺史期间，兴文教、修水利、释奴婢、广植柳树，使“龙城”文脉绵延不绝，铸就了这座城市崇文重教、开放包容的底色。
+        </p>
+
+        <!-- 三张城市名片微卡 -->
+        <其他 班级="mt-8 grid sm:grid-cols-3 gap-4">
+          <其他 班级="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <其他 班级="text-xs font-bold text-liu-teal">一台车</其他>
+            <其他 班级="mt-1 text-sm font-semibold text-liu-ink">五菱智造</其他>
+            <p 班级="text-xs text-slate-500 mt-1">新能源汽车标杆城市</p>
+          </其他>
+          <其他 班级="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <其他 班级="text-xs font-bold text-liu-amber">一碗粉</其他>
+            <其他 班级="mt-1 text-sm font-semibold text-liu-ink">柳州螺蛳粉</其他>
+            <p 班级="text-xs text-slate-500 mt-1">香辣鲜酸走红全球</p>
+          </其他>
+          <其他 班级="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <其他 班级="text-xs font-bold text-liu-bauhinia">一朵花</其他>
+            <其他 班级="mt-1 text-sm font-semibold text-liu-ink">春日紫荆花</其他>
+            <p 班级="text-xs text-slate-500 mt-1">粉白花海满城浪漫</p>
+          </其他>
+        </其他>
+      </其他>
+    </其他>
+  </部分>
+
+  <!-- 3. 经济发展 -->
+  <部分 身份标识="economy" 班级="py-24bg-白色边框-y边框-石板-100">
+    <其他 班级="max-w-7xl mx-auto px-4sm:px-6lg:PX-8">
+      <其他 班级="显示flex flex-col lg:flex-row lg：项目-结束对齐-间隙-6">
+        <其他>
+          <跨度 班级="内嵌-柔性项目-中心间距-2px-3.5PY-1圆角-全bg-liu-mist文本-liu-teal文本-xs字体-半粗体跟踪-更宽的大写">
+02/经济与工业
+          </跨度>
+          <h2 班级="mt-4字体-serif text-3xl sm:text-4xl字体-粗体文本-liu-ink" 字体-bold 字体-liu-ink"字体-bold字体-liu-ink">
+            硬核工业底盘 · 新兴产业跃迁
+          </h2>
+          <p 班级="MT-3 text-slate-600max-w-2xl行距-松弛">
+            作为西南与广西重要的工业重镇，柳州形成汽车、钢铁、工程机械三大支柱产业，并凭借“新能源汽车”与“百亿级螺蛳粉产业”双轮驱动持续破圈。
+          </p>
+        </其他>
+      </其他>
+
+      <! -- 三大支柱 -->
+      <其他 班级="显示MT-12网格md：网格-cols-3间隙-6">
+        <其他 班级="圆形-3xl P-7bg-liu-纸边框-板-200/70卡-升降">
+          <其他 班级="W-12h-12圆角-2xl bg-liu-teal/10 text-liu-teal伸缩项目-中心对齐-中心mb-5">
+            <SVG 班级="w-6 h-6" 填满="无" 中风="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <路径 行程-线帽="圆形" stroke-linejoin="圆形" d="M3 13l2-5a2 2 0 012-1h10a2 2 0 012 1l2 5M5 13h14M6 17a1 1 0 100-2 1 1 0 000 2zm12 0a1 1 0 100-2 1 1 0 000 2z"/>
+            </SVG>
+          </其他>
+          <h3 班级="文本-xl字体-粗体文本-流-墨">汽车制造与五菱新能源</h3>
+          <p 班级="mt-2.5text-sm text-slate-600行距-松弛">
+            汇聚上汽通用五菱、东风柳汽等整车龙头，“人民需要什么，五菱就造什么”，构建起完善的新能源汽车与核心零部件产业集群。
+          </p>
+        </其他>
+
+        <其他 班级="圆形-3xl P-7bg-liu-纸边框-板-200/70卡-升降">
+          <其他 班级="W-12h-12圆角-2xl bg-liu-gold/15 text-amber-700弹性件-中心对齐-中心mb-5">
+            <SVG 班级="w-6 h-6" 填满="无" 中风="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <路径 行程-线帽="圆形" stroke-linejoin="圆形" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
+            </SVG>
+          </其他>
+          <h3 班级="文本-xl字体-粗体文本-流-墨">钢铁冶金与绿色制造</h3>
+          <p 班级="mt-2.5text-sm text-slate-600行距-松弛">
+            以柳钢集团为龙头，华南重要的精品钢材基地，持续推进超低排放、智能化冶炼与高端工业板材研发升级。
+          </p>
+        </其他>
+
+        <其他 班级="圆形-3xl P-7bg-liu-纸边框-板-200/70卡-升降">
+          <其他 班级="W-12h-12圆角-2xl bg-liu-amber/10文本-liu-amber弹性项-中心对齐-中心mb-5">
+            <SVG 班级="w-6 h-6" 填满="无" 中风="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <路径 行程-线帽="圆形" stroke-linejoin="圆形" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </SVG>
+          </其他>
+          <h3 班级="文本-xl字体-粗体文本-流-墨">工程机械与全球智造</h3>
+          <p 班级="mt-2.5text-sm text-slate-600行距-松弛">
+            柳工集团等企业领跑中国工程机械赛道，电动装载机与智慧施工设备远销全球百余个国家和地区。
+          </p>
+        </其他>
+      </其他>
+
+      <! -- 交互图表 + 百亿螺蛳粉亮点 -->
+      <其他 班级="显示MT-10网格lg：网格-cols-12间隙-8项-拉伸">
+        <其他 班级="lg:col-span-7bg-liu-mist/60圆形-3xl p-6sm:P-8边框板-200/60">
+          <其他 班级="弹性弹性包裹项目-中心对齐-间隙-3mb-5">
+            <其他>
+              <h4 班级="文本-lg字体-粗体文本-流-墨">产业结构与新动能趋势（示意图）</h4>
+              <p 班级="text-xs text-slate-500mt-0.5">切换维度查看传统支柱与新兴增长曲线</p>
+            </其他>
+            <其他 班级="inline-flex p-1圆角-全边框bg-白边框-板-200文本-xs字体-介质">
+              <按钮 身份标识="btnChartStruct" 班级="px-4 py-1.5 rounded-full bg-liu-teal text-white transition">产业占比</按钮>
+              <按钮 身份标识="btnChartTrend" 班级="px-4 py-1.5 rounded-full text-slate-600 hover:text-liu-ink transition">增长指数</按钮>
+            </其他>
+          </其他>
+          <其他 班级="h-64sm:H-72相对">
+            <帆布 身份标识="经济图表"></帆布>
+          </其他>
+        </其他>
+
+        <其他 班级="lg:col-span-5柔性柔性-col间隙-5">
+          <其他 班级="FLEX-1圆角-3xl p-6bg-梯度-到-br从-柳-香波到-橙色-400文本-白色阴影-lg阴影-柳-香波/20挠曲柱对齐-中间">
+            <其他>
+              <其他 班级="text-xs跟踪-[0.18em]大写文本-橙色-100">工业化食品</其他>
+              <h4 班级="mt-1.5 font-serif text-2xl font-bold">百亿级螺蛳粉产业</h4>
+              <p 班级="mt-2.5文本-sm文本-橙色-50/95行距-松弛">
+                柳州以工业化思维重塑地方小吃，打造出从竹笋、豆角种植到预包装加工、冷链物流与电商出海的全产业链奇迹。
+              </p>
+            </其他>
+            <其他 班级="MT-5PT-4边框-t边框-白色/25弹性项-居中对齐-文本-xs字体-介质">
+              <跨度>全产业链协同</跨度>
+              <跨度>畅销海内外 →</跨度>
+            </其他>
+          </其他>
+
+          <其他 班级="FLEX-1圆角-3xl p-6bg-梯度-到-br从-liu-墨水到-liu-青色文本-白色阴影-lg弯曲弯曲-col对齐-中间">
+            <其他>
+              <其他 班级="text-xs tracking-[0.18em] uppercase text-teal-200">新能源生态</其他>
+              <h4 班级="mt-1.5 font-serif text-2xl font-bold">“柳州模式”新能源生态</h4>
+              <p 班级="mt-2.5文本-sm文本-teal-50/90行距-松弛">
+                全城高频布局便民充电桩，小型纯电车普及率全国领先，构建起绿色出行与工业美学并存的示范样本。
+              </p>
+            </其他>
+            <其他 班级="MT-5PT-4边框-t边框-白色/20弹性项-居中对齐-在文本之间-xs字体-介质文本-teal-200">
+              <跨度>绿色低碳</跨度>
+              <跨度>智能网联</跨度>
+            </其他>
+          </其他>
+        </其他>
+      </其他>
+    </其他>
+</section>
+
+  <!-- 4. 柳州美食（高清大图 + 分类筛选 + 详情弹窗） -->
+  <部分 身份标识="料理" 班级="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:PX-8">
+    <其他 班级="显示文本中心max-w-3xl mx-auto">
+      <跨度 班级="内联-柔性项目-中心间隙-2px-3.5PY-1圆角-全bg-liu-amberSoft文本-liu-amber文本-xs字体-半粗体跟踪-更宽的大写">
+03/柳州美食
+      </跨度>
+      <h2 班级="mt-4字体-serif text-3xl sm:text-4xl字体-粗体文本-liu-ink" 字体-bold 字体-liu-ink"字体-bold字体-liu-ink">
+        舌尖上的柳州 · 烟火沸腾
+      </h2>
+      <p 班级="MT-3 text-slate-600">
+        鲜、酸、爽、烫、辣。筛选品类并点击任意卡片，解锁地道柳州吃法与风味密码。
+      </p>
+    </其他>
+
+    <!-- 分类筛选 -->
+    <其他 身份标识="foodFilters" 班级="露出MT-9弹性绕线对齐中心间隙-2.5">
+      <按钮 数据过滤器="all" 班级="过滤器-丸活动PX-5py-2圆角-满边框边框-板-200bg-白色文本-sm字体-medium文本-板-700悬停：边框-柳-青过渡">全部美食</按钮>
+      <按钮 数据过滤器="面条" 班级="过滤丸PX-5py-2圆角-满边框边框-板-200bg-白色文本-sm字体-medium文本-板-700悬停：边框-柳-青过渡">主食米粉</按钮>
+      <按钮 数据过滤器="零食" 班级="过滤丸PX-5py-2圆角-满边框边框-板-200bg-白色文本-sm字体-medium文本-板-700悬停：边框-柳-青过渡">夜市小吃</按钮>
+      <按钮 数据过滤器="特殊" 班级="过滤丸PX-5py-2圆角-满边框边框-板-200bg-白色文本-sm字体-medium文本-板-700悬停：边框-柳-青过渡">特色锅物</按钮>
+    </其他>
+
+    <!-- 美食网格 -->
+    <其他 身份标识="foodGrid" 班级="显示MT-10网格sm:grid-cols-2lg:grid-cols-3间隙-7"></其他>
+</section>
+
+  <!-- 5. 城市地标与景区（图文并茂 + 游玩贴士弹窗） -->
+  <部分 身份标识="地标" 班级="py-24bg-白色边框-y边框-石板-100">
+    <其他 班级="max-w-7xl mx-auto px-4sm:px-6lg:PX-8">
+      <其他 班级="显示flex flex-col md:flex-row md：项目-结束对齐-间隙-4mb-12">
+        <其他>
+          <跨度 班级="内嵌-柔性项目-中心间距-2px-3.5PY-1圆角-全bg-liu-mist文本-liu-teal文本-xs字体-半粗体跟踪-更宽的大写">
+04/地标和景点
+          </跨度>
+          <h2 班级="mt-4字体-serif text-3xl sm:text-4xl字体-粗体文本-liu-ink" 字体-bold 字体-刘墨"字体-粗体-liu-ink">
+            百里柳江画廊 · 必打卡地标
+          </h2>
+          <p 班级="mt-2.5text-slate-600">点击卡片查看最佳机位、游玩时段与实用贴士。</p>
+        </其他>
+      </其他>
+
+      <其他 身份标识="landmarkGrid" 班级="显示网格Md:grid-cols-2lg:grid-cols-3间隙-7"></其他>
+    </其他>
+</section>
+
+  <!-- 6. 民族特色 -->
+  <部分 身份标识="文化" 班级="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:PX-8">
+    <其他 班级="显示文本中心max-w-3xl mx-auto">
+      <跨度 班级="内联-柔性项目-中心间隙-2px-3.5PY-1圆角-完整bg-liu-紫荆软文本-liu-紫荆文本-xs字体-半粗体跟踪-更宽的大写">
+05/民族文化
+      </跨度>
+      <h2 班级="mt-4字体-serif text-3xl sm:text-4xl字体-粗体文本-liu-ink" 字体-bold 字体-刘墨"字体-粗体字体-liu-ink">
+        多彩民族风 · 歌海与银饰
+      </h2>
+      <p 班级="MT-3 text-slate-600">
+        汉、壮、苗、侗、瑶等民族在这片山水间和谐共生，将非遗建筑、多声部歌声与盛大节庆延续至今。
+      </p>
+    </其他>
+
+    <其他 班级="显示MT-12网格lg：网格-cols-3间隙-7">
+      <!-- 壮族 -->
+      <文章 班级="圆形-3xl溢出-隐藏bg-白边边框-板-200/70阴影-sm卡-升降式弹性弯曲-柱">
+        <其他 班级="img-wrap h-52">
+          <IMG
+            src="https://images.unsplash.com/photo-1513415277900-a62401e19be4?auto=format&fit=裁剪&w=1000&q=80"
+            alt="壮族歌圩与三月三风情"
+            加载中="懒惰"
+            班级="photo-img w-full h-full object-over"
+          />
+          <其他 班级="绝对插入-0bg-梯度-t自-liu-ink/70通孔-透明-透明z-[3]"></其他>
+          <跨度 班级="绝对顶部-4左-4 z-[4]PX-3PY-1圆角-全bg-白色/90文本-liu-teal文本-xs字体-粗体">三月三歌圩</跨度>
+          <h3 班级="绝对底部-4左-5 z-[4]字体-衬线文本-2xl字体-粗体文本-白色">壮族</h3>
+        </其他>
+        <其他 班级="p-6 FLEX-1挠性排对齐">
+          <p 班级="text-sm text-slate-600行距-松弛">
+            农历“三月三”，柳州山水化作歌的海洋。壮乡儿女盛装对唱山歌、抛绣球、敲铜鼓，共品象征吉祥的五色糯米饭。
+          </p>
+          <其他 班级=MT-5PT-4Border-t border-slate-100"弹性缠绕间隙-2">
+            <跨度 班级="px-2.5PY-1圆角-lg bg-流雾文本-流-青色文本-xs字体-介质">对山歌</跨度>
+            <跨度 班级="px-2.5PY-1圆角-lg bg-流雾文本-流-青色文本-xs字体-介质">绣球技艺</跨度>
+            <跨度 班级="px-2.5PY-1圆角-lg bg-流雾文本-流-青色文本-xs字体-介质">五色糯米饭</跨度>
+          </其他>
+        </其他>
+      </文章>
+
+      <!-- 侗族 -->
+      <文章 班级="圆形-3xl溢出-隐藏bg-白边边框-板-200/70阴影-sm卡-升降式弹性弯曲-柱">
+        <其他 班级="img-wrap h-52">
+          <IMG
+            src="https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=裁剪&w=1000&q=80"
+            alt="侗族鼓楼与风雨桥"
+            加载中="懒惰"
+            班级="photo-img w-full h-full object-over"
+          />
+          <其他 班级="绝对插入-0bg-梯度-t自-liu-ink/70通孔-透明-透明z-[3]"></div>
+          <跨度 班级="绝对顶部-4左-4 z-[4]PX-3PY-1圆角-全bg-白色/90文本-留腔文本-xs字体-粗体">世界非遗大歌</跨度>
+          <h3 班级="绝对底部-4左-5 z-[4]字体-衬线文本-2xl字体-粗体文本-白色">侗族</h3>
+</div>
+        <其他 班级=跨度>
+          <p 班级="text-sm text-slate-600行距-松弛">
+            三江侗乡闻名遐迩：不用一钉一铆的鼓楼与风雨桥巧夺天工，无伴奏多声部的<强>侗族大歌</强>宛若天籁，还有热情好客的百家宴与打油茶。
+          </p>
+          <其他 班级=MT-5PT-4Border-t border-slate-100"弹性缠绕间隙-2">
+            <跨度 班级="px-2.5PY-1圆角-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">侗族大歌</跨度>
+            <跨度 班级="px-2.5PY-1圆角-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">风雨桥</跨度>
+            <跨度 班级="px-2.5PY-1圆角-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">百家宴</跨度>
+          </其他>
+        </其他>
+</文章>
+
+      <!-- 苗族 -->
+      <文章 班级="圆形-3xl溢出-隐藏bg-白边边框-板-200/70阴影-sm卡-升降式弹性弯曲-柱">
+MT-5PT-4Border-t border-slate-100"弹性缠绕间隙-2"<其他 班级="img-wrap h-52">
+          <IMG
+            src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=裁剪&w=1000&q=80"
+            alt="融水苗族山水与坡会"
+            加载中="懒惰"
+            班级="photo-img w-full h-full object-over"
+          />
+          <其他 班级="绝对插入-0bg-梯度-t自-liu-ink/70通孔-透明-透明z-[3]"></div>
+          <跨度 班级="绝对顶部-4左-4 z-[4]PX-3PY-1圆角-全bg-白色/90文本-liu-紫荆文本-xs字体-粗体">融水苗族坡会</跨度>
+          <h3 班级="绝对底部-4左-5 z-[4]字体-衬线文本-2xl字体-粗体文本-白色">苗族</h3>
+        </其他>
+        <其他 班级="p-6 FLEX-1挠性排对齐">
+          <p 班级="text-sm text-slate-600行距-松弛">
+            融水苗族坡会与苗年气氛热烈，芦笙踩堂舞响彻山谷。精雕细琢的苗族银饰与华美的“百鸟衣”，凝聚着苗家人对生活的热忱。
+          </p>
+          <其他 班级=MT-5PT-4Border-t border-slate-100"弹性缠绕间隙-2">
+            <跨度 班级="px-2.5PY-1圆角-LG bg-liu-紫荆软文本-pink-600文本-xs字体-介质">芦笙踩堂</跨度>
+            <跨度 班级="px-2.5PY-1圆角-LG bg-liu-紫荆软文本-pink-600文本-xs字体-介质">苗族银饰</跨度>
+            <跨度 班级=PX-2"<跨度班级="px-2
