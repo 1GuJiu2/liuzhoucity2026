@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龙城柳州 · 山水工业名城</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js 数据可视化 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- 优雅中文字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Inter"', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif SC"', 'serif'],
+          },
+          colors: {
+            liu: {
+              ink: '#0d2229',       // 黛青墨色
+              deep: '#10313b',      // 深潭青
+              teal: '#18636e',      // 柳江碧青
+              jade: '#2f9c8f',      // 翠玉水色
+              mist: '#f2f7f6',      // 山水薄雾
+              paper: '#fafbfa',     // 宣纸暖白
+              bauhinia: '#e273a3',  // 紫荆粉
+              bauhiniaSoft: '#fdf1f6',
+              amber: '#eb7638',     // 螺蛳粉暖琥珀橙
+              amberSoft: '#fff4ed',
+              gold: '#d4a351',      // 铜鼓古金
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #fafbfa;
+      color: #162b33;
+      overflow-x: hidden;
+    }
+
+    /* 玻璃拟态导航栏 */
+    .nav-glass {
+      background: rgba(13, 34, 41, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: color 0.25s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 0;
+      height: 2px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #e273a3, #eb7638);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    .nav-link.active {
+      color: #f8b4d0;
+    }
+
+    /* Hero 视差与暗角蒙版 */
+    .hero-overlay {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(226, 115, 163, 0.24), transparent 46%),
+        radial-gradient(circle at 82% 20%, rgba(235, 118, 56, 0.20), transparent 42%),
+        linear-gradient(180deg, rgba(9, 25, 31, 0.74) 0%, rgba(13, 34, 41, 0.56) 45%, rgba(13, 34, 41, 0.88) 100%);
+    }
+
+    .hero-bg-img {
+      will-change: transform;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* 优雅的图片容器与骨架加载动效 */
+    .img-wrap {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #10313b 0%, #1d5c66 55%, #2f9c8f 100%);
+    }
+
+    .img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      transform: translateX(-100%);
+      animation: shimmer 1.8s infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .img-wrap.loaded::before {
+      display: none;
+    }
+
+    @keyframes shimmer {
+      100% { transform: translateX(100%); }
+    }
+
+    .photo-img {
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .photo-img.is-loaded {
+      opacity: 1;
+    }
+
+    .card-lift {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .card-lift:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px -18px rgba(13, 34, 41, 0.22);
+    }
+
+    .card-lift:hover .photo-img {
+      transform: scale(1.06);
+    }
+
+    /* 筛选按钮 */
+    .filter-pill.active {
+      background: linear-gradient(135deg, #18636e 0%, #2f9c8f 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 22px -8px rgba(24, 99, 110, 0.55);
+    }
+
+    /* 滚动淡入动画 */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 漂浮紫荆花瓣 */
+    @keyframes floatPetal {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    .petal-drift {
+      animation: floatPetal 7s ease-in-out infinite;
+    }
+
+    /* 弹窗动效 */
+    .modal-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .modal-panel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-liu-bauhinia/25 selection:text-liu-ink">
+
+  <!-- 顶部玻璃拟态导航栏 -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-liu-bauhinia via-liu-amber to-liu-jade flex items-center justify-center shadow-lg shadow-liu-bauhinia/20">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3c2.2 2.8 5 4 5 7.4a5 5 0 01-10 0C7 7 9.8 5.8 12 3z" />
+            <path d="M3 17.5c2.6-2 5.2-2 7.8 0s5.2 2 7.8 0 2.1-1 2.4-1.3" stroke-linecap="round" />
+            <path d="M3 20.8c2.6-2 5.2-2 7.8 0s5.2 2 7.8 0" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-white font-serif font-bold text-lg tracking-wider">龙城柳州</div>
+          <div class="text-[10px] text-teal-200/80 tracking-[0.22em] uppercase">Liuzhou · Magazine</div>
+        </div>
+      </a>
+
+      <!-- 桌面导航 -->
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-200">
+        <a href="#background" class="nav-link hover:text-white">城市背景</a>
+        <a href="#economy" class="nav-link hover:text-white">经济发展</a>
+        <a href="#cuisine" class="nav-link hover:text-white">柳州美食</a>
+        <a href="#landmarks" class="nav-link hover:text-white">地标景区</a>
+        <a href="#culture" class="nav-link hover:text-white">民族特色</a>
+        <a href="#development" class="nav-link hover:text-white">发展脉络</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="#cuisine" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/15 transition">
+          <span>探索烟火</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+        </a>
+        <!-- 移动端汉堡按钮 -->
+        <button id="mobileMenuBtn" aria-label="展开菜单" class="lg:hidden p-2 rounded-xl text-white hover:bg-white/10 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 移动端抽屉 -->
+    <div id="mobileMenu" class="hidden lg:hidden px-4 pb-5 pt-2 border-t border-white/10 bg-liu-ink/95">
+      <div class="grid grid-cols-2 gap-2 text-sm text-slate-100">
+        <a href="#background" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">城市背景</a>
+        <a href="#economy" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">经济发展</a>
+        <a href="#cuisine" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">柳州美食</a>
+        <a href="#landmarks" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">地标景区</a>
+        <a href="#culture" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">民族特色</a>
+        <a href="#development" class="mobile-nav-link px-3.5 py-2.5 rounded-xl bg-white/5 hover:bg-white/15">发展脉络</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. 沉浸式全屏 Hero 视差大图 -->
+  <section id="hero" class="relative min-h-screen flex items-center pt-24 pb-16 overflow-hidden">
+    <!-- 实景视差背景层 -->
+    <div class="absolute inset-0 z-0 overflow-hidden bg-liu-ink">
+      <img
+        id="heroBgImg"
+        src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=2000&q=80"
+        alt="山水画卷与城市风光"
+        class="hero-bg-img w-full h-full object-cover object-center opacity-70 scale-105"
+        onerror="this.style.display='none'"
+      />
+      <div class="hero-overlay absolute inset-0"></div>
+      <!-- 紫荆花装饰 SVG -->
+      <svg class="petal-drift absolute top-28 right-[12%] w-28 h-28 text-liu-bauhinia/25 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 8 C64 26 80 22 86 38 C92 54 72 68 58 64 C54 80 46 88 42 74 C36 60 16 64 14 48 C12 32 34 26 50 8 Z"/>
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+        <!-- 左侧杂志风主标题 -->
+        <div class="lg:col-span-7 text-white">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm text-pink-100 mb-6">
+            <span class="w-2 h-2 rounded-full bg-liu-bauhinia animate-pulse"></span>
+            广西中部偏北 · 百里柳江画廊 · 国家历史文化名城
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.12]">
+            龙城柳州<br />
+            <span class="bg-gradient-to-r from-teal-200 via-pink-200 to-orange-200 bg-clip-text text-transparent">
+              山水工业名城
+            </span>
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-teal-50/90 max-w-2xl leading-relaxed font-light">
+            江流曲似九回肠，满城芳菲紫荆开。这是一座把<strong class="font-semibold text-white">硬核工业美学</strong>、
+            <strong class="font-semibold text-white">热辣市井烟火</strong>与<strong class="font-semibold text-white">碧绿喀斯特山水</strong>揉进同一幅画卷的宝藏之城。
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a href="#landmarks" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-liu-amber to-orange-400 text-white font-semibold text-sm shadow-xl shadow-liu-amber/30 hover:brightness-110 transition flex items-center gap-2">
+              <span>启程云游龙城</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+            <a href="#cuisine" class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white font-semibold text-sm transition">
+              品鉴地道螺蛳粉
+            </a>
+          </div>
+        </div>
+
+        <!-- 右侧浮层核心数据卡 -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 sm:gap-4">
+          <div class="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-teal-200/85">建城历史</div>
+            <div class="mt-1.5 font-serif text-3xl font-bold">2100<span class="text-base text-pink-200 ml-0.5">+年</span></div>
+            <div class="mt-1 text-xs text-teal-50/80">西汉置潭中县</div>
+          </div>
+
+          <div class="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-orange-200/90">产业实力</div>
+            <div class="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-orange-100">制造重镇</div>
+            <div class="mt-1 text-xs text-teal-50/80">汽车 · 钢铁 · 机械</div>
+          </div>
+
+          <div class="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-pink-200/90">城市花事</div>
+            <div class="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-pink-100">30万<span class="text-base ml-0.5">株</span></div>
+            <div class="mt-1 text-xs text-teal-50/80">满城洋紫荆花海</div>
+          </div>
+
+          <div class="rounded-3xl p-5 bg-white/10 backdrop-blur-lg border border-white/20 text-white hover:bg-white/15 transition">
+            <div class="text-[11px] uppercase tracking-[0.18em] text-teal-200/90">美食名片</div>
+            <div class="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-teal-100">螺蛳粉</div>
+            <div class="mt-1 text-xs text-teal-50/80">百亿级全产业链</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部滚动提示 -->
+      <div class="mt-14 hidden sm:flex items-center gap-3 text-xs text-teal-100/70 tracking-[0.2em] uppercase">
+        <span class="w-8 h-px bg-teal-200/50"></span>
+        <span>Scroll to Explore</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 城市背景 -->
+  <section id="background" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="reveal grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <!-- 左侧杂志拼图 -->
+      <div class="lg:col-span-6 relative">
+        <div class="img-wrap rounded-[2rem] shadow-2xl shadow-liu-ink/15 aspect-[4/3]">
+          <img
+            src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1200&q=80"
+            alt="柳州山水与城廓风光"
+            loading="lazy"
+            class="photo-img w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/60 via-transparent to-transparent z-[3]"></div>
+          <div class="absolute bottom-5 left-5 right-5 z-[4] text-white">
+            <div class="text-xs tracking-[0.2em] uppercase text-pink-200">Geography & Heritage</div>
+            <div class="font-serif text-xl font-bold mt-0.5">“山环水绕，如浮玉壶”</div>
+          </div>
+        </div>
+        <!-- 悬浮人文引语卡 -->
+        <div class="hidden sm:block absolute -bottom-6 -right-6 bg-white rounded-3xl p-5 shadow-xl border border-slate-100 max-w-xs z-10">
+          <div class="text-[11px] font-bold text-liu-teal tracking-widest uppercase">千年刺史文脉</div>
+          <p class="mt-1.5 font-serif text-sm text-liu-ink leading-relaxed">
+            “柳州柳刺史，种柳柳江边。”
+          </p>
+          <p class="mt-1 text-xs text-slate-500">—— 唐 · 柳宗元治柳遗韵</p>
+        </div>
+      </div>
+
+      <!-- 右侧文案 -->
+      <div class="lg:col-span-6">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-liu-mist text-liu-teal text-xs font-semibold tracking-wider uppercase">
+          01 / City Background
+        </span>
+        <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink leading-tight">
+          壶城山水间，<br class="hidden sm:block" />千年龙城风骨
+        </h2>
+        <p class="mt-5 text-slate-600 leading-relaxed">
+          柳州，简称“柳”，别称“龙城”“壶城”，地处广西壮族自治区中部偏北。一条碧绿的柳江绕城蜿蜒，形成天然的“U”形画廊，四周喀斯特奇峰耸立，气候温和湿润、四季常青，是桂中地区至关重要的交通与物流枢纽。
+        </p>
+        <p class="mt-4 text-slate-600 leading-relaxed">
+          自公元前 111 年西汉置潭中县以来，柳州已走过两千余载春秋。唐代文学家<strong>柳宗元</strong>任柳州刺史期间，兴文教、修水利、释奴婢、广植柳树，使“龙城”文脉绵延不绝，铸就了这座城市崇文重教、开放包容的底色。
+        </p>
+
+        <!-- 三张城市名片微卡 -->
+        <div class="mt-8 grid sm:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <div class="text-xs font-bold text-liu-teal">一台车</div>
+            <div class="mt-1 text-sm font-semibold text-liu-ink">五菱智造</div>
+            <p class="text-xs text-slate-500 mt-1">新能源汽车标杆城市</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <div class="text-xs font-bold text-liu-amber">一碗粉</div>
+            <div class="mt-1 text-sm font-semibold text-liu-ink">柳州螺蛳粉</div>
+            <p class="text-xs text-slate-500 mt-1">香辣鲜酸走红全球</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-slate-200/70 shadow-sm">
+            <div class="text-xs font-bold text-liu-bauhinia">一朵花</div>
+            <div class="mt-1 text-sm font-semibold text-liu-ink">春日紫荆花</div>
+            <p class="text-xs text-slate-500 mt-1">粉白花海满城浪漫</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 经济发展 -->
+  <section id="economy" class="py-24 bg-white border-y border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-liu-mist text-liu-teal text-xs font-semibold tracking-wider uppercase">
+            02 / Economy & Industry
+          </span>
+          <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink">
+            硬核工业底盘 · 新兴产业跃迁
+          </h2>
+          <p class="mt-3 text-slate-600 max-w-2xl leading-relaxed">
+            作为西南与广西重要的工业重镇，柳州形成汽车、钢铁、工程机械三大支柱产业，并凭借“新能源汽车”与“百亿级螺蛳粉产业”双轮驱动持续破圈。
+          </p>
+        </div>
+      </div>
+
+      <!-- 三大支柱 -->
+      <div class="reveal mt-12 grid md:grid-cols-3 gap-6">
+        <div class="rounded-3xl p-7 bg-liu-paper border border-slate-200/70 card-lift">
+          <div class="w-12 h-12 rounded-2xl bg-liu-teal/10 text-liu-teal flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13l2-5a2 2 0 012-1h10a2 2 0 012 1l2 5M5 13h14M6 17a1 1 0 100-2 1 1 0 000 2zm12 0a1 1 0 100-2 1 1 0 000 2z"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-liu-ink">汽车制造与五菱新能源</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            汇聚上汽通用五菱、东风柳汽等整车龙头，“人民需要什么，五菱就造什么”，构建起完善的新能源汽车与核心零部件产业集群。
+          </p>
+        </div>
+
+        <div class="rounded-3xl p-7 bg-liu-paper border border-slate-200/70 card-lift">
+          <div class="w-12 h-12 rounded-2xl bg-liu-gold/15 text-amber-700 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-liu-ink">钢铁冶金与绿色制造</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            以柳钢集团为龙头，华南重要的精品钢材基地，持续推进超低排放、智能化冶炼与高端工业板材研发升级。
+          </p>
+        </div>
+
+        <div class="rounded-3xl p-7 bg-liu-paper border border-slate-200/70 card-lift">
+          <div class="w-12 h-12 rounded-2xl bg-liu-amber/10 text-liu-amber flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-liu-ink">工程机械与全球智造</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            柳工集团等企业领跑中国工程机械赛道，电动装载机与智慧施工设备远销全球百余个国家和地区。
+          </p>
+        </div>
+      </div>
+
+      <!-- 交互图表 + 百亿螺蛳粉亮点 -->
+      <div class="reveal mt-10 grid lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-7 bg-liu-mist/60 rounded-3xl p-6 sm:p-8 border border-slate-200/60">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h4 class="text-lg font-bold text-liu-ink">产业结构与新动能趋势（示意图）</h4>
+              <p class="text-xs text-slate-500 mt-0.5">切换维度查看传统支柱与新兴增长曲线</p>
+            </div>
+            <div class="inline-flex p-1 rounded-full bg-white border border-slate-200 text-xs font-medium">
+              <button id="btnChartStruct" class="px-4 py-1.5 rounded-full bg-liu-teal text-white transition">产业占比</button>
+              <button id="btnChartTrend" class="px-4 py-1.5 rounded-full text-slate-600 hover:text-liu-ink transition">增长指数</button>
+            </div>
+          </div>
+          <div class="h-64 sm:h-72 relative">
+            <canvas id="economyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <div class="flex-1 rounded-3xl p-6 bg-gradient-to-br from-liu-amber to-orange-400 text-white shadow-lg shadow-liu-amber/20 flex flex-col justify-between">
+            <div>
+              <div class="text-xs tracking-[0.18em] uppercase text-orange-100">Industrialized Food</div>
+              <h4 class="mt-1.5 font-serif text-2xl font-bold">百亿级螺蛳粉产业</h4>
+              <p class="mt-2.5 text-sm text-orange-50/95 leading-relaxed">
+                柳州以工业化思维重塑地方小吃，打造出从竹笋、豆角种植到预包装加工、冷链物流与电商出海的全产业链奇迹。
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/25 flex items-center justify-between text-xs font-medium">
+              <span>全产业链协同</span>
+              <span>畅销海内外 →</span>
+            </div>
+          </div>
+
+          <div class="flex-1 rounded-3xl p-6 bg-gradient-to-br from-liu-ink to-liu-teal text-white shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="text-xs tracking-[0.18em] uppercase text-teal-200">New Energy Ecology</div>
+              <h4 class="mt-1.5 font-serif text-2xl font-bold">“柳州模式”新能源生态</h4>
+              <p class="mt-2.5 text-sm text-teal-50/90 leading-relaxed">
+                全城高频布局便民充电桩，小型纯电车普及率全国领先，构建起绿色出行与工业美学并存的示范样本。
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/20 flex items-center justify-between text-xs font-medium text-teal-200">
+              <span>绿色低碳</span>
+              <span>智能网联</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 柳州美食（高清大图 + 分类筛选 + 详情弹窗） -->
+  <section id="cuisine" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="reveal text-center max-w-3xl mx-auto">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-liu-amberSoft text-liu-amber text-xs font-semibold tracking-wider uppercase">
+        03 / Liuzhou Gastronomy
+      </span>
+      <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink">
+        舌尖上的柳州 · 烟火沸腾
+      </h2>
+      <p class="mt-3 text-slate-600">
+        鲜、酸、爽、烫、辣。筛选品类并点击任意卡片，解锁地道柳州吃法与风味密码。
+      </p>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div id="foodFilters" class="reveal mt-9 flex flex-wrap justify-center gap-2.5">
+      <button data-filter="all" class="filter-pill active px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-liu-teal transition">全部美食</button>
+      <button data-filter="noodle" class="filter-pill px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-liu-teal transition">主食米粉</button>
+      <button data-filter="snack" class="filter-pill px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-liu-teal transition">夜市小吃</button>
+      <button data-filter="special" class="filter-pill px-5 py-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-700 hover:border-liu-teal transition">特色锅物</button>
+    </div>
+
+    <!-- 美食网格 -->
+    <div id="foodGrid" class="reveal mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </section>
+
+  <!-- 5. 城市地标与景区（图文并茂 + 游玩贴士弹窗） -->
+  <section id="landmarks" class="py-24 bg-white border-y border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-liu-mist text-liu-teal text-xs font-semibold tracking-wider uppercase">
+            04 / Landmarks & Attractions
+          </span>
+          <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink">
+            百里柳江画廊 · 必打卡地标
+          </h2>
+          <p class="mt-2.5 text-slate-600">点击卡片查看最佳机位、游玩时段与实用贴士。</p>
+        </div>
+      </div>
+
+      <div id="landmarkGrid" class="reveal grid md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </div>
+  </section>
+
+  <!-- 6. 民族特色 -->
+  <section id="culture" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="reveal text-center max-w-3xl mx-auto">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-liu-bauhiniaSoft text-liu-bauhinia text-xs font-semibold tracking-wider uppercase">
+        05 / Ethnic Culture
+      </span>
+      <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink">
+        多彩民族风 · 歌海与银饰
+      </h2>
+      <p class="mt-3 text-slate-600">
+        汉、壮、苗、侗、瑶等民族在这片山水间和谐共生，将非遗建筑、多声部歌声与盛大节庆延续至今。
+      </p>
+    </div>
+
+    <div class="reveal mt-12 grid lg:grid-cols-3 gap-7">
+      <!-- 壮族 -->
+      <article class="rounded-3xl overflow-hidden bg-white border border-slate-200/70 shadow-sm card-lift flex flex-col">
+        <div class="img-wrap h-52">
+          <img
+            src="https://images.unsplash.com/photo-1513415277900-a62401e19be4?auto=format&fit=crop&w=1000&q=80"
+            alt="壮族歌圩与三月三风情"
+            loading="lazy"
+            class="photo-img w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/70 via-transparent to-transparent z-[3]"></div>
+          <span class="absolute top-4 left-4 z-[4] px-3 py-1 rounded-full bg-white/90 text-liu-teal text-xs font-bold">三月三歌圩</span>
+          <h3 class="absolute bottom-4 left-5 z-[4] font-serif text-2xl font-bold text-white">壮族</h3>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-sm text-slate-600 leading-relaxed">
+            农历“三月三”，柳州山水化作歌的海洋。壮乡儿女盛装对唱山歌、抛绣球、敲铜鼓，共品象征吉祥的五色糯米饭。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-liu-mist text-liu-teal text-xs font-medium">对山歌</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-mist text-liu-teal text-xs font-medium">绣球技艺</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-mist text-liu-teal text-xs font-medium">五色糯米饭</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 侗族 -->
+      <article class="rounded-3xl overflow-hidden bg-white border border-slate-200/70 shadow-sm card-lift flex flex-col">
+        <div class="img-wrap h-52">
+          <img
+            src="https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=1000&q=80"
+            alt="侗族鼓楼与风雨桥"
+            loading="lazy"
+            class="photo-img w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/70 via-transparent to-transparent z-[3]"></div>
+          <span class="absolute top-4 left-4 z-[4] px-3 py-1 rounded-full bg-white/90 text-liu-amber text-xs font-bold">世界非遗大歌</span>
+          <h3 class="absolute bottom-4 left-5 z-[4] font-serif text-2xl font-bold text-white">侗族</h3>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-sm text-slate-600 leading-relaxed">
+            三江侗乡闻名遐迩：不用一钉一铆的鼓楼与风雨桥巧夺天工，无伴奏多声部的<strong>侗族大歌</strong>宛若天籁，还有热情好客的百家宴与打油茶。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">侗族大歌</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">风雨桥</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-amberSoft text-liu-amber text-xs font-medium">百家宴</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 苗族 -->
+      <article class="rounded-3xl overflow-hidden bg-white border border-slate-200/70 shadow-sm card-lift flex flex-col">
+        <div class="img-wrap h-52">
+          <img
+            src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=80"
+            alt="融水苗族山水与坡会"
+            loading="lazy"
+            class="photo-img w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/70 via-transparent to-transparent z-[3]"></div>
+          <span class="absolute top-4 left-4 z-[4] px-3 py-1 rounded-full bg-white/90 text-liu-bauhinia text-xs font-bold">融水苗族坡会</span>
+          <h3 class="absolute bottom-4 left-5 z-[4] font-serif text-2xl font-bold text-white">苗族</h3>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <p class="text-sm text-slate-600 leading-relaxed">
+            融水苗族坡会与苗年气氛热烈，芦笙踩堂舞响彻山谷。精雕细琢的苗族银饰与华美的“百鸟衣”，凝聚着苗家人对生活的热忱。
+          </p>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-liu-bauhiniaSoft text-pink-600 text-xs font-medium">芦笙踩堂</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-bauhiniaSoft text-pink-600 text-xs font-medium">苗族银饰</span>
+            <span class="px-2.5 py-1 rounded-lg bg-liu-bauhiniaSoft text-pink-600 text-xs font-medium">百鸟衣</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 7. 城市发展时间轴 -->
+  <section id="development" class="py-24 bg-gradient-to-b from-liu-mist/70 to-liu-paper border-t border-slate-100">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-liu-teal/20 text-liu-teal text-xs font-semibold tracking-wider uppercase">
+          06 / Timeline
+        </span>
+        <h2 class="mt-4 font-serif text-3xl sm:text-4xl font-bold text-liu-ink">
+          城市发展脉络
+        </h2>
+        <p class="mt-3 text-slate-600">从秦汉设郡、柳宗元刺柳，到工业崛起、五菱新能源与紫荆花城文旅爆发。</p>
+      </div>
+
+      <div class="mt-16 relative">
+        <div class="absolute left-5 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-liu-teal via-liu-bauhinia to-liu-amber md:-translate-x-1/2"></div>
+
+        <div class="space-y-10">
+          <div class="reveal relative flex flex-col md:flex-row md:items-center">
+            <div class="md:w-1/2 md:pr-10 pl-14 md:pl-0 md:text-right">
+              <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 card-lift">
+                <span class="text-xs font-bold text-liu-teal tracking-widest uppercase">秦汉 · 公元前111年</span>
+                <h3 class="mt-1 font-serif text-xl font-bold text-liu-ink">设郡置县，初绽城廓</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">西汉元鼎六年设潭中县，柳州建城史由此启幕，成为桂中交通与人文往来的重要节点。</p>
+              </div>
+            </div>
+            <div class="absolute left-5 md:left-1/2 w-4 h-4 rounded-full bg-liu-teal border-4 border-white shadow -translate-x-1/2 top-6 md:top-1/2 md:-translate-y-1/2"></div>
+            <div class="md:w-1/2"></div>
+          </div>
+
+          <div class="reveal relative flex flex-col md:flex-row md:items-center">
+            <div class="md:w-1/2"></div>
+            <div class="absolute left-5 md:left-1/2 w-4 h-4 rounded-full bg-liu-gold border-4 border-white shadow -translate-x-1/2 top-6 md:top-1/2 md:-translate-y-1/2"></div>
+            <div class="md:w-1/2 md:pl-10 pl-14">
+              <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 card-lift">
+                <span class="text-xs font-bold text-amber-700 tracking-widest uppercase">唐代 · 元和十年</span>
+                <h3 class="mt-1 font-serif text-xl font-bold text-liu-ink">柳宗元刺柳，文脉兴盛</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">兴文教、修水利、释奴婢、种柳造林，为龙城注入崇文重教、务实包容的精神底色。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal relative flex flex-col md:flex-row md:items-center">
+            <div class="md:w-1/2 md:pr-10 pl-14 md:pl-0 md:text-right">
+              <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 card-lift">
+                <span class="text-xs font-bold text-liu-amber tracking-widest uppercase">近现代 · 工业崛起</span>
+                <h3 class="mt-1 font-serif text-xl font-bold text-liu-ink">西南工业重镇奠基</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">柳钢、柳工、柳汽等核心企业蓬勃发展，“柳州制造”声名远扬，成为西南工业脊梁。</p>
+              </div>
+            </div>
+            <div class="absolute left-5 md:left-1/2 w-4 h-4 rounded-full bg-liu-amber border-4 border-white shadow -translate-x-1/2 top-6 md:top-1/2 md:-translate-y-1/2"></div>
+            <div class="md:w-1/2"></div>
+          </div>
+
+          <div class="reveal relative flex flex-col md:flex-row md:items-center">
+            <div class="md:w-1/2"></div>
+            <div class="absolute left-5 md:left-1/2 w-4 h-4 rounded-full bg-liu-bauhinia border-4 border-white shadow -translate-x-1/2 top-6 md:top-1/2 md:-translate-y-1/2"></div>
+            <div class="md:w-1/2 md:pl-10 pl-14">
+              <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 card-lift">
+                <span class="text-xs font-bold text-pink-600 tracking-widest uppercase">当代 · 蝶变出圈</span>
+                <h3 class="mt-1 font-serif text-xl font-bold text-liu-ink">五菱新能源 × 紫荆花城 × 螺蛳粉</h3>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">生态治水造就全国前列水质；五菱新能源引领出行潮流；紫荆花海与百亿螺蛳粉让柳州成为文旅顶流。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="bg-liu-ink text-teal-100/80 py-14 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <div class="font-serif text-xl font-bold text-white tracking-wider">龙城柳州 · 山水工业名城</div>
+        <p class="mt-1.5 text-sm text-pink-200/85">山水柳州 · 紫荆花开 · 欢迎来到龙城</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 text-xs text-teal-200/75">
+        <a href="#background" class="hover:text-white transition">城市背景</a>
+        <a href="#economy" class="hover:text-white transition">经济发展</a>
+        <a href="#cuisine" class="hover:text-white transition">柳州美食</a>
+        <a href="#landmarks" class="hover:text-white transition">地标景区</a>
+        <a href="#culture" class="hover:text-white transition">民族特色</a>
+        <a href="#development" class="hover:text-white transition">发展脉络</a>
+      </div>
+      <div class="text-xs text-teal-200/55">
+        © 2026 龙城柳州 · 杂志级城市特辑
+      </div>
+    </div>
+  </footer>
+
+  <!-- 通用详情弹窗（美食 & 地标共用） -->
+  <div id="detailModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+    <div id="modalBackdrop" class="modal-backdrop absolute inset-0 bg-liu-ink/70 backdrop-blur-sm opacity-0"></div>
+    <div id="modalPanel" class="modal-panel relative z-10 w-full max-w-xl bg-white rounded-[2rem] shadow-2xl overflow-hidden opacity-0 scale-95">
+      <div class="img-wrap h-56 relative">
+        <img id="modalImg" src="" alt="" class="photo-img is-loaded w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/80 via-liu-ink/20 to-transparent z-[3]"></div>
+        <button id="closeModalBtn" aria-label="关闭弹窗" class="absolute top-4 right-4 z-[4] w-9 h-9 rounded-full bg-black/35 hover:bg-black/55 text-white flex items-center justify-center backdrop-blur-sm transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div class="absolute bottom-4 left-6 right-6 z-[4] text-white">
+          <span id="modalBadge" class="inline-block px-3 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-medium"></span>
+          <h3 id="modalTitle" class="mt-1.5 font-serif text-2xl font-bold"></h3>
+        </div>
+      </div>
+      <div class="p-6 sm:p-7 space-y-4">
+        <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+        <div class="p-4 rounded-2xl bg-liu-mist border border-liu-teal/10">
+          <div id="modalTipTitle" class="text-xs font-bold text-liu-teal mb-1">推荐贴士</div>
+          <p id="modalTip" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+        <div id="modalTags" class="flex flex-wrap gap-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===========================
+    // 0. 高质量图片兜底工具
+    // ===========================
+    function makeFallbackSvg(title, c1 = '#10313b', c2 = '#2f9c8f') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="520" fill="url(#g)"/><path d="M0 390 Q200 260 400 340 T800 290 L800 520 L0 520 Z" fill="rgba(255,255,255,0.12)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-family="sans-serif" font-size="36" font-weight="700">${title}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function bindImageLoad(container = document) {
+      container.querySelectorAll('img.photo-img').forEach(img => {
+        const wrap = img.closest('.img-wrap');
+        const markLoaded = () => {
+          img.classList.add('is-loaded');
+          if (wrap) wrap.classList.add('loaded');
+        };
+        if (img.complete && img.naturalWidth > 0) {
+          markLoaded();
+        } else {
+          img.addEventListener('load', markLoaded, { once: true });
+          img.addEventListener('error', () => {
+            const title = img.getAttribute('alt') || '龙城柳州';
+            img.src = makeFallbackSvg(title);
+            markLoaded();
+          }, { once: true });
+        }
+      });
+    }
+
+    // ===========================
+    // 1. 柳州美食数据（9道）
+    // ===========================
+    const foodData = [
+      {
+        name: '柳州螺蛳粉',
+        category: 'noodle',
+        categoryLabel: '主食米粉',
+        img: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=80',
+        short: '鲜、酸、爽、烫、辣，酸笋与螺蛳骨汤的灵魂碰撞。',
+        desc: '柳州最耀眼的美食名片！以石螺与猪筒骨慢火熬出鲜美汤底，搭配Q弹爽滑的陈年干米粉，灵魂在于发酵恰到好处的酸笋、脆嫩酸豆角、木耳丝、炸腐竹与花生米。',
+        tip: '堂食一定要加一只虎皮炸蛋吸满红油螺蛳汤，再配一份鸭脚或空心菜，体验地道幸福感。',
+        tags: ['鲜酸爽烫辣', '酸笋灵魂', '非遗技艺']
+      },
+      {
+        name: '融安滤粉',
+        category: 'noodle',
+        categoryLabel: '主食米粉',
+        img: 'https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=900&q=80',
+        short: '现滤现煮的米香细粉，松软爽滑、配料丰富。',
+        desc: '源于柳州融安县的特色小吃，将调好的米浆倒入漏勺，在沸水锅上方拍打成细长粉条直接煮熟，口感细腻柔滑，米香格外清甜。',
+        tip: '传统吃法加入脆爽的融安紫苏酸菜、炸黄豆、酥肉与叉烧，汤鲜味美、清爽不腻。',
+        tags: ['现滤现煮', '米香清甜', '地方非遗']
+      },
+      {
+        name: '柳州酸嘢',
+        category: 'snack',
+        categoryLabel: '夜市小吃',
+        img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=900&q=80',
+        short: '“英雄难过美人关，美人难过酸嘢摊”。',
+        desc: '广西特色腌制果蔬，将青芒果、李子、芭乐、菠萝、萝卜等用米醋、冰糖和辣椒粉腌制，口感脆爽、酸甜微辣，极其开胃解腻。',
+        tip: '逛胜利烧烤城或青云菜市时来一盒拼盘，撒上椒盐和陈皮粉，边走边吃超惬意。',
+        tags: ['酸甜微辣', '清脆解腻', '逛街必备']
+      },
+      {
+        name: '炒螺蛳 / 鸭脚煲',
+        category: 'special',
+        categoryLabel: '特色锅物',
+        img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=900&q=80',
+        short: '大火爆炒的田螺与软糯脱骨鸭脚，宵夜绝对顶流。',
+        desc: '柳州人宵夜聚餐的硬菜担当！炒螺蛳加入紫苏与酸笋猛火翻炒，鸭脚煲则先炸后卤在石螺汤底中越煮越软糯，芋头与豆腐泡吸饱汤汁更是绝味。',
+        tip: '趁热吃芋头和豆腐泡小心烫嘴，最后往锅里下份米粉或方便面收尾。',
+        tags: ['紫苏爆香', '脱骨软糯', '宵夜灵魂']
+      },
+      {
+        name: '牛杂火锅',
+        category: 'special',
+        categoryLabel: '特色锅物',
+        img: 'https://images.unsplash.com/photo-1582878837461-795ad7c580f6?auto=format&fit=crop&w=900&q=80',
+        short: '滚烫鲜脆的现切牛杂，蘸上一口酸辣紫苏蘸水。',
+        desc: '柳州夜市的牛杂火锅香气四溢，牛肠、牛肚、牛筋、牛百叶现切现煮，脆嫩爽口，配以清甜萝卜汤底或酸汤底皆是绝配。',
+        tip: '一定要调一碗本地小米辣、蒜末、紫苏与柠檬酸醋蘸水，解腻又提鲜。',
+        tags: ['脆嫩爽口', '现切现涮', '老街人气']
+      },
+      {
+        name: '柳州卷粉',
+        category: 'noodle',
+        categoryLabel: '主食米粉',
+        img: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=900&q=80',
+        short: '薄如蝉翼的米皮卷入鲜肉木耳，早市温暖开启。',
+        desc: '柳州街头常见的早餐经典，将米浆蒸成晶莹剔透的薄粉皮，包入猪肉末、香菇、木耳、豆角等馅料卷紧，淋上秘制卤汁或番茄酱。',
+        tip: '趁热吃口感最软糯，配上一碗清淡的黄豆猪骨汤或豆浆，开启元气满满的一天。',
+        tags: ['皮薄馅足', '早餐经典', '现蒸现卷']
+      },
+      {
+        name: '豆粉馍',
+        category: 'snack',
+        categoryLabel: '夜市小吃',
+        img: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=900&q=80',
+        short: '软糯糯米裹满黄豆香粉，老柳州人的童年甜点。',
+        desc: '传统手工小吃，将蒸熟的糯米糍粑捏成圆馍，内藏花生芝麻糖馅，外层厚厚裹满现炒的黄豆粉，豆香四溢、软糯不粘牙。',
+        tip: '刚做好微温时风味最佳，咬一口流沙般的芝麻花生馅配着清爽豆粉，甜而不腻。',
+        tags: ['软糯香甜', '非遗手作', '老城记忆']
+      },
+      {
+        name: '露水汤圆',
+        category: 'snack',
+        categoryLabel: '夜市小吃',
+        img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=900&q=80',
+        short: '咸香软糯的柳州特色大汤圆，外皮温润内馅饱满。',
+        desc: '柳州极具代表性的咸口汤圆，内馅通常包有头菜粒、瘦肉与香菇，汤汁清鲜，咸香交织、别具一格。',
+        tip: '在青云菜市或老街巷子的早餐铺点上一碗，感受独特的柳州咸鲜味。',
+        tags: ['咸香软糯', '手工现包', '地方风味']
+      },
+      {
+        name: '三江油茶',
+        category: 'special',
+        categoryLabel: '特色锅物',
+        img: 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80',
+        short: '侗乡迎客“第一碗”，先苦后甘、暖身驱寒。',
+        desc: '三江侗族群众日常与待客的灵魂茶饮。将老茶叶、生姜、蒜瓣捶打炒香，加水煮沸过滤，饮时撒入炒米、炸花生与葱花。',
+        tip: '初尝微苦微辣，回甘悠长，配着糯米糍粑与酥脆米花风味更佳。',
+        tags: ['侗乡礼仪', '先苦后甘', '暖身养生']
+      }
+    ];
+
+    // ===========================
+    // 2. 城市地标与景区数据（7个）
+    // ===========================
+    const landmarkData = [
+      {
+        name: '窑埠古镇',
+        badge: '城市封面 · 夜景',
+        img: 'https://images.unsplash.com/photo-1519112232436-9923c6ba3d26?auto=format&fit=crop&w=900&q=80',
+        desc: '毗邻百里柳江的古韵街区，青砖黛瓦与璀璨灯火倒映江面，是夜景打卡与民族服饰旅拍的绝佳地标。',
+        tip: '建议傍晚 18:30 后抵达，先看蓝调时刻江景，再体验民族服饰旅拍与河畔夜景。',
+        tags: ['夜景天花板', '旅拍圣地', '免费开放']
+      },
+      {
+        name: '马鞍山公园',
+        badge: '全景俯瞰 · 落日',
+        img: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80',
+        desc: '登顶即可 360° 俯瞰柳州全景与“U”形柳江湾。黄昏时分守候一场落日与全城灯火点亮，震撼又浪漫。',
+        tip: '可选乘垂直电梯快速登顶，19:00 左右灯光渐次亮起，是出片的黄金时间。',
+        tags: ['全景机位', '绝美日落', '城市地标']
+      },
+      {
+        name: '龙潭公园',
+        badge: '喀斯特山水画卷',
+        img: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80',
+        desc: '集喀斯特峰林、碧绿镜湖与南方少数民族风雨桥景观于一体，四季常青，宛如走入水墨山水画。',
+        tip: '经典路线：镜湖倒影 → 风雨桥 → 雷潭 → 侗寨鼓楼群，全程徒步约 2-3 小时。',
+        tags: ['镜湖风雨桥', '喀斯特地貌', '免费开放']
+      },
+      {
+        name: '程阳八寨',
+        badge: '三江侗乡 · 非遗',
+        img: 'https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=900&q=80',
+        desc: '拥有世界级木构建筑群与著名的程阳永济桥。八座侗寨依山傍水，鼓楼巍峨、稻浪飘香。',
+        tip: '可安排一日或两日深度游，体验打油茶、百家宴与晚间侗族风情篝火演出。',
+        tags: ['程阳永济桥', '非遗体验', '原生态侗寨']
+      },
+      {
+        name: '百里柳江',
+        badge: '夜游画廊 · 喷泉',
+        img: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=900&q=80',
+        desc: '穿城而过的碧绿玉带，水质连续位居全国前列。夜晚乘游船穿梭桥梁灯影间，欣赏水上音乐喷泉。',
+        tip: '音乐喷泉通常在晚间固定场次开放，建议提前在江滨公园或游船码头占好视野。',
+        tags: ['水上喷泉', '游船夜游', '全国好水质']
+      },
+      {
+        name: '柳州工业博物馆',
+        badge: '工业美学 · 免费',
+        img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+        desc: '由百年老棉纺厂改造而成，完整展现“工业柳州”发展史。蒸汽机车、老机床与红砖厂房极具视觉张力。',
+        tip: '馆内冷气充足且适合雨天出行，户外铁轨与老厂房外墙非常适宜拍摄复古工业风照片。',
+        tags: ['百年厂房', '工业记忆', '预约免费']
+      },
+      {
+        name: '三江鼓楼',
+        badge: '侗族地标 · 奇观',
+        img: 'https://images.unsplash.com/photo-1513415277900-a62401e19be4?auto=format&fit=crop&w=900&q=80',
+        desc: '三江县标志性木构鼓楼，层叠飞檐、宏伟壮观，凝聚着侗族工匠无需一钉一铆的榫卯建筑智慧。',
+        tip: '可与周边的三江风雨桥、月亮街串联游玩，夜晚亮灯后建筑轮廓尤为恢弘。',
+        tags: ['榫卯奇观', '侗族文化', '县城地标']
+      }
+    ];
+
+    // ===========================
+    // 3. 渲染美食与筛选交互
+    // ===========================
+    const foodGrid = document.getElementById('foodGrid');
+
+    function renderFood(filter = 'all') {
+      const list = filter === 'all' ? foodData : foodData.filter(item => item.category === filter);
+      foodGrid.innerHTML = list.map(item => `
+        <button type="button" data-food-name="${item.name}"
+          class="food-card text-left group bg-white rounded-3xl overflow-hidden border border-slate-200/75 shadow-sm card-lift flex flex-col focus:outline-none focus:ring-2 focus:ring-liu-teal">
+          <div class="img-wrap h-52 w-full">
+            <img src="${item.img}" alt="${item.name}" loading="lazy" class="photo-img w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/70 via-transparent to-transparent z-[3]"></div>
+            <span class="absolute top-3.5 left-3.5 z-[4] px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-liu-ink text-[11px] font-bold shadow-sm">${item.categoryLabel}</span>
+            <h3 class="absolute bottom-3.5 left-4 z-[4] font-serif text-xl font-bold text-white tracking-wide">${item.name}</h3>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between w-full">
+            <p class="text-sm text-slate-600 leading-relaxed">${item.short}</p>
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex flex-wrap gap-1.5">
+                ${item.tags.slice(0, 2).map(t => `<span class="px-2 py-0.5 rounded-md bg-liu-mist text-liu-teal text-[11px] font-medium">${t}</span>`).join('')}
+              </div>
+              <span class="text-xs font-semibold text-liu-amber group-hover:translate-x-0.5 transition-transform">详情 →</span>
+            </div>
+          </div>
+        </button>
+      `).join('');
+
+      bindImageLoad(foodGrid);
+
+      document.querySelectorAll('.food-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = foodData.find(f => f.name === btn.getAttribute('data-food-name'));
+          if (found) openModal(found, '推荐吃法');
+        });
+      });
+    }
+
+    document.querySelectorAll('#foodFilters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#foodFilters .filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderFood(btn.getAttribute('data-filter'));
+      });
+    });
+
+    renderFood('all');
+
+    // ===========================
+    // 4. 渲染地标景区网格
+    // ===========================
+    const landmarkGrid = document.getElementById('landmarkGrid');
+    landmarkGrid.innerHTML = landmarkData.map(item => `
+      <button type="button" data-landmark-name="${item.name}"
+        class="landmark-card text-left group rounded-3xl overflow-hidden bg-white border border-slate-200/75 shadow-sm card-lift flex flex-col focus:outline-none focus:ring-2 focus:ring-liu-teal">
+        <div class="img-wrap h-56 w-full">
+          <img src="${item.img}" alt="${item.name}" loading="lazy" class="photo-img w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-liu-ink/75 via-transparent to-transparent z-[3]"></div>
+          <span class="absolute top-3.5 left-3.5 z-[4] px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-liu-teal text-[11px] font-bold shadow-sm">${item.badge}</span>
+          <h3 class="absolute bottom-4 left-4 right-4 z-[4] font-serif text-xl font-bold text-white tracking-wide">${item.name}</h3>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between w-full">
+          <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+          <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex flex-wrap gap-1.5">
+              ${item.tags.slice(0, 2).map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">${t}</span>`).join('')}
+            </div>
+            <span class="text-xs font-semibold text-liu-teal group-hover:translate-x-0.5 transition-transform">贴士 →</span>
+          </div>
+        </div>
+      </button>
+    `).join('');
+
+    bindImageLoad(landmarkGrid);
+
+    document.querySelectorAll('.landmark-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const found = landmarkData.find(l => l.name === btn.getAttribute('data-landmark-name'));
+        if (found) openModal(found, '游玩贴士');
+      });
+    });
+
+    // 绑定页面中其他静态图片加载
+    bindImageLoad(document);
+
+    // ===========================
+    // 5. 通用详情弹窗控制
+    // ===========================
+    const detailModal = document.getElementById('detailModal');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalPanel = document.getElementById('modalPanel');
+    const modalImg = document.getElementById('modalImg');
+    const modalBadge = document.getElementById('modalBadge');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalTipTitle = document.getElementById('modalTipTitle');
+    const modalTip = document.getElementById('modalTip');
+    const modalTags = document.getElementById('modalTags');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openModal(item, tipTitle) {
+      modalImg.src = item.img;
+      modalImg.alt = item.name;
+      modalImg.onerror = () => { modalImg.src = makeFallbackSvg(item.name); };
+      modalBadge.textContent = item.categoryLabel || item.badge || '龙城推荐';
+      modalTitle.textContent = item.name;
+      modalDesc.textContent = item.desc;
+      modalTipTitle.textContent = tipTitle;
+      modalTip.textContent = item.tip;
+      modalTags.innerHTML = (item.tags || []).map(t => `<span class="px-3 py-1 rounded-full bg-liu-mist text-liu-teal text-xs font-medium">${t}</span>`).join('');
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      requestAnimationFrame(() => {
+        modalBackdrop.classList.remove('opacity-0');
+        modalPanel.classList.remove('opacity-0', 'scale-95');
+        modalPanel.classList.add('opacity-100', 'scale-100');
+      });
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add('opacity-0');
+      modalPanel.classList.add('opacity-0', 'scale-95');
+      modalPanel.classList.remove('opacity-100', 'scale-100');
+      setTimeout(() => {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+      }, 240);
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) closeModal();
+    });
+
+    // ===========================
+    // 6. Chart.js 交互图表
+    // ===========================
+    const ctx = document.getElementById('economyChart').getContext('2d');
+    let economyChart;
+
+    function renderStructChart() {
+      if (economyChart) economyChart.destroy();
+      economyChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['汽车制造', '钢铁冶金', '工程机械', '特色食品(螺蛳粉等)', '其他新兴制造与服务'],
+          datasets: [{
+            data: [34, 23, 16, 11, 16],
+            backgroundColor: ['#18636e', '#d4a351', '#eb7638', '#e273a3', '#2f9c8f'],
+            borderWidth: 3,
+            borderColor: '#f2f7f6',
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 12, padding: 12, font: { size: 12, family: '"Noto Sans SC", sans-serif' }, color: '#334155' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTrendChart() {
+      if (economyChart) economyChart.destroy();
+      economyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['2021', '2022', '2023', '2024', '2025'],
+          datasets: [
+            {
+              label: '新能源汽车活跃指数',
+              data: [52, 68, 84, 96, 112],
+              borderColor: '#18636e',
+              backgroundColor: 'rgba(24,99,110,0.12)',
+              tension: 0.35,
+              fill: true
+            },
+            {
+              label: '百亿螺蛳粉产业指数',
+              data: [46, 60, 75, 89, 104],
+              borderColor: '#eb7638',
+              backgroundColor: 'rgba(235,118,56,0.12)',
+              tension: 0.35,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { font: { size: 12, family: '"Noto Sans SC", sans-serif' } } } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.18)' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    const btnChartStruct = document.getElementById('btnChartStruct');
+    const btnChartTrend = document.getElementById('btnChartTrend');
+
+    btnChartStruct.addEventListener('click', () => {
+      btnChartStruct.className = 'px-4 py-1.5 rounded-full bg-liu-teal text-white transition';
+      btnChartTrend.className = 'px-4 py-1.5 rounded-full text-slate-600 hover:text-liu-ink transition';
+      renderStructChart();
+    });
+
+    btnChartTrend.addEventListener('click', () => {
+      btnChartTrend.className = 'px-4 py-1.5 rounded-full bg-liu-teal text-white transition';
+      btnChartStruct.className = 'px-4 py-1.5 rounded-full text-slate-600 hover:text-liu-ink transition';
+      renderTrendChart();
+    });
+
+    renderStructChart();
+
+    // ===========================
+    // 7. 视差滚动、滚动淡入与导航高亮
+    // ===========================
+    const heroBgImg = document.getElementById('heroBgImg');
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      // 轻柔 Hero 视差
+      if (heroBgImg && y < window.innerHeight * 1.2) {
+        heroBgImg.style.transform = `translateY(${y * 0.22}px) scale(1.06)`;
+      }
+      // 导航高亮
+      let current = '';
+      sections.forEach(sec => {
+        if (y >= sec.offsetTop - 130) current = sec.getAttribute('id');
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    }, { passive: true });
+
+    // 滚动淡入 IntersectionObserver
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+  </script>
+</body>
+</html>
